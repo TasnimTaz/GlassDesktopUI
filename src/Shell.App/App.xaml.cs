@@ -1,0 +1,50 @@
+using System.Windows;
+using Microsoft.Extensions.DependencyInjection;
+using Shell.App.ViewModels;
+using Shell.App.Views;
+using Shell.Core.Interfaces;
+using Shell.Core.Models;
+using Shell.Core.Services;
+using Shell.Core.Stores;
+using Shell.Theme;
+
+namespace Shell.App;
+
+public partial class App : Application
+{
+    private ServiceProvider? _services;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        var collection = new ServiceCollection();
+        collection.AddSingleton<ISettingsStore>(new JsonSettingsStore());
+        collection.AddSingleton<IWallpaperService, WallpaperService>();
+        collection.AddSingleton<IPaletteService, PaletteService>();
+        collection.AddSingleton<ThemeManager>();
+        collection.AddSingleton<DemoViewModel>();
+        collection.AddTransient<DemoWindow>();
+
+        _services = collection.BuildServiceProvider();
+
+        ISettingsStore settingsStore = _services.GetRequiredService<ISettingsStore>();
+        AppSettings settings = settingsStore.Load();
+        _services.GetRequiredService<ThemeManager>().Apply(WallpaperPalette.Fallback(), settings);
+
+        DemoViewModel viewModel = _services.GetRequiredService<DemoViewModel>();
+        _ = viewModel.InitializeAsync();
+
+        var window = _services.GetRequiredService<DemoWindow>();
+        MainWindow = window;
+        window.Show();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _services?.GetService<DemoViewModel>()?.Dispose();
+        _services?.GetService<IWallpaperService>()?.Dispose();
+        _services?.Dispose();
+        base.OnExit(e);
+    }
+}

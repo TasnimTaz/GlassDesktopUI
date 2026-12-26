@@ -3,9 +3,13 @@
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:controls="clr-namespace:Shell.Theme.Controls;assembly=Shell.Theme"
                    xmlns:theme="clr-namespace:Shell.Theme.Windows;assembly=Shell.Theme"
-                   Title="Glass Desktop UI — Day 1"
-                   Width="920" Height="660" MinWidth="680" MinHeight="480"
+                   Title="Glass Desktop UI — Day 2"
+                   Width="920" Height="740" MinWidth="680" MinHeight="480"
                    WindowStartupLocation="CenterScreen">
+
+    <Window.InputBindings>
+        <KeyBinding Key="Escape" Command="{Binding Widgets.ExitEditModeCommand}" />
+    </Window.InputBindings>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="{DynamicResource Margin6}">
@@ -116,6 +120,53 @@
                     <Slider Minimum="0.55" Maximum="0.70"
                             Value="{Binding GlassOpacity}"
                             Margin="{DynamicResource MarginBottom4}" />
+                </StackPanel>
+            </controls:Card>
+
+            <controls:Card Margin="{DynamicResource MarginBottom4}">
+                <StackPanel>
+                    <TextBlock Text="Widgets"
+                               FontFamily="{DynamicResource FontFamilyApp}"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               FontSize="16" FontWeight="SemiBold"
+                               Margin="{DynamicResource MarginBottom3}" />
+
+                    <WrapPanel Margin="{DynamicResource MarginBottom3}">
+                        <controls:ToggleSwitch Content="Lock widgets"
+                                               IsChecked="{Binding Widgets.IsLocked}"
+                                               Margin="{DynamicResource MarginRight3}" />
+                        <controls:ToggleSwitch Content="Edit mode (Esc to exit)"
+                                               IsChecked="{Binding Widgets.IsEditMode}"
+                                               Margin="{DynamicResource MarginRight3}" />
+                        <controls:ToggleSwitch Content="{Binding Widgets.GridLabel}"
+                                               IsChecked="{Binding Widgets.IsGrid16}" />
+                    </WrapPanel>
+
+                    <ItemsControl ItemsSource="{Binding Widgets.Items}"
+                                  Margin="{DynamicResource MarginBottom3}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <controls:ToggleSwitch Content="{Binding Title}"
+                                                       IsChecked="{Binding IsEnabled}"
+                                                       Margin="{DynamicResource MarginRight3}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Reset layout"
+                                Style="{StaticResource GlassButtonStyle}"
+                                Command="{Binding Widgets.ResetLayoutCommand}"
+                                Margin="{DynamicResource MarginRight3}" />
+                        <Button Content="Refresh backdrop"
+                                Style="{StaticResource GlassButtonStyle}"
+                                Command="{Binding Widgets.RefreshBackdropCommand}" />
+                    </StackPanel>
                 </StackPanel>
             </controls:Card>
 

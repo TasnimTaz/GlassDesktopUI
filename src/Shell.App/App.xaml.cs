@@ -7,7 +7,9 @@ using Shell.Core.Models;
 using Shell.Core.Services;
 using Shell.Core.Stores;
 using Shell.Theme;
+using Shell.Widgets.Host;
 using Shell.Widgets.Interfaces;
+using Shell.Widgets.Services;
 using Shell.Widgets.Stores;
 
 namespace Shell.App;
@@ -25,7 +27,10 @@ public partial class App : Application
         collection.AddSingleton<IWidgetLayoutStore>(new JsonWidgetLayoutStore());
         collection.AddSingleton<IWallpaperService, WallpaperService>();
         collection.AddSingleton<IPaletteService, PaletteService>();
+        collection.AddSingleton<WallpaperBackdropService>();
         collection.AddSingleton<ThemeManager>();
+        collection.AddSingleton<WidgetHost>();
+        collection.AddSingleton<WidgetManagerViewModel>();
         collection.AddSingleton<DemoViewModel>();
         collection.AddTransient<DemoWindow>();
 
@@ -37,6 +42,7 @@ public partial class App : Application
 
         DemoViewModel viewModel = _services.GetRequiredService<DemoViewModel>();
         _ = viewModel.InitializeAsync();
+        _ = _services.GetRequiredService<WidgetHost>().InitializeAsync();
 
         var window = _services.GetRequiredService<DemoWindow>();
         MainWindow = window;
@@ -45,6 +51,9 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _services?.GetService<WidgetManagerViewModel>()?.Dispose();
+        _services?.GetService<WidgetHost>()?.Dispose();
+        _services?.GetService<WallpaperBackdropService>()?.Dispose();
         _services?.GetService<DemoViewModel>()?.Dispose();
         _services?.GetService<IWallpaperService>()?.Dispose();
         _services?.Dispose();

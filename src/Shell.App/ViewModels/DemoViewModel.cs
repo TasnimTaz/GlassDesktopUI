@@ -4,6 +4,7 @@ using Shell.Core;
 using Shell.Core.Interfaces;
 using Shell.Core.Models;
 using Shell.Theme;
+using Shell.Widgets.Host;
 
 namespace Shell.App.ViewModels;
 
@@ -35,18 +36,22 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
         IWallpaperService wallpaper,
         IPaletteService palette,
         ISettingsStore settingsStore,
-        ThemeManager theme)
+        ThemeManager theme,
+        WidgetManagerViewModel widgets)
     {
         _wallpaper = wallpaper;
         _palette = palette;
         _settingsStore = settingsStore;
         _theme = theme;
+        Widgets = widgets;
         _settings = settingsStore.Load();
 
         _isDarkTheme = _settings.Theme == ThemeMode.Dark;
         _blurEnabled = _settings.BlurEnabled;
         _glassOpacity = Math.Clamp(_settings.GlassOpacity, 0.55, 0.70);
     }
+
+    public WidgetManagerViewModel Widgets { get; }
 
     public async Task InitializeAsync()
     {

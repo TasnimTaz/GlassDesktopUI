@@ -1,0 +1,144 @@
+<theme:GlassWindow x:Class="Shell.App.Views.DemoWindow"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:controls="clr-namespace:Shell.Theme.Controls;assembly=Shell.Theme"
+                   xmlns:theme="clr-namespace:Shell.Theme.Windows;assembly=Shell.Theme"
+                   Title="Glass Desktop UI — Day 1"
+                   Width="920" Height="660" MinWidth="680" MinHeight="480"
+                   WindowStartupLocation="CenterScreen">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="{DynamicResource Margin6}">
+
+            <TextBlock Text="Glass Desktop UI"
+                       FontFamily="{DynamicResource FontFamilyApp}"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       FontSize="28" FontWeight="SemiBold" />
+            <TextBlock Text="Wallpaper-driven glassmorphism · Day 1 foundation"
+                       FontFamily="{DynamicResource FontFamilyApp}"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       FontSize="13"
+                       Margin="{DynamicResource MarginBottom6}" />
+
+            <controls:Card Margin="{DynamicResource MarginBottom4}">
+                <StackPanel>
+                    <TextBlock Text="Extracted palette (k-means, k = 5)"
+                               FontFamily="{DynamicResource FontFamilyApp}"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               FontSize="16" FontWeight="SemiBold"
+                               Margin="{DynamicResource MarginBottom3}" />
+
+                    <ItemsControl ItemsSource="{Binding Swatches}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="5" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="{DynamicResource MarginRight2}">
+                                    <Border Height="72"
+                                            CornerRadius="{DynamicResource RadiusButton}"
+                                            BorderBrush="{DynamicResource GlassBorderBrush}"
+                                            BorderThickness="1"
+                                            Background="{Binding Hex, Converter={StaticResource HexToBrushConverter}}" />
+                                    <TextBlock Text="{Binding Hex}"
+                                               FontFamily="{DynamicResource FontFamilyApp}"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               FontSize="12"
+                                               HorizontalAlignment="Center"
+                                               Margin="{DynamicResource MarginTop2}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <StackPanel Orientation="Horizontal" Margin="{DynamicResource MarginTop3}">
+                        <TextBlock Text="Accent: "
+                                   FontFamily="{DynamicResource FontFamilyApp}"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontSize="13" />
+                        <TextBlock Text="{Binding AccentHex}"
+                                   FontFamily="{DynamicResource FontFamilyApp}"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontSize="13" FontWeight="SemiBold" />
+                        <TextBlock Text="   ·   Text on accent: "
+                                   FontFamily="{DynamicResource FontFamilyApp}"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontSize="13" />
+                        <TextBlock Text="{Binding AccentTextHex}"
+                                   FontFamily="{DynamicResource FontFamilyApp}"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontSize="13" FontWeight="SemiBold" />
+                        <TextBlock Text="   ·   Contrast: "
+                                   FontFamily="{DynamicResource FontFamilyApp}"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontSize="13" />
+                        <TextBlock Text="{Binding ContrastRatio}"
+                                   FontFamily="{DynamicResource FontFamilyApp}"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontSize="13" FontWeight="SemiBold" />
+                    </StackPanel>
+                </StackPanel>
+            </controls:Card>
+
+            <controls:Card Margin="{DynamicResource MarginBottom4}">
+                <StackPanel>
+                    <TextBlock Text="Controls"
+                               FontFamily="{DynamicResource FontFamilyApp}"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               FontSize="16" FontWeight="SemiBold"
+                               Margin="{DynamicResource MarginBottom3}" />
+
+                    <StackPanel Orientation="Horizontal" Margin="{DynamicResource MarginBottom4}">
+                        <Button Content="Pick wallpaper"
+                                Style="{StaticResource AccentButtonStyle}"
+                                Command="{Binding PickWallpaperCommand}"
+                                Margin="{DynamicResource MarginRight3}" />
+                        <Button Content="Refresh palette"
+                                Style="{StaticResource GlassButtonStyle}"
+                                Command="{Binding RefreshPaletteCommand}" />
+                    </StackPanel>
+
+                    <controls:ToggleSwitch Content="Dark theme"
+                                           IsChecked="{Binding IsDarkTheme}"
+                                           Margin="{DynamicResource MarginBottom3}" />
+
+                    <controls:ToggleSwitch Content="Acrylic / blur"
+                                           IsChecked="{Binding BlurEnabled}"
+                                           Margin="{DynamicResource MarginBottom4}" />
+
+                    <TextBlock Text="Glass opacity"
+                               FontFamily="{DynamicResource FontFamilyApp}"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               FontSize="13"
+                               Margin="{DynamicResource MarginBottom2}" />
+                    <Slider Minimum="0.55" Maximum="0.70"
+                            Value="{Binding GlassOpacity}"
+                            Margin="{DynamicResource MarginBottom4}" />
+                </StackPanel>
+            </controls:Card>
+
+            <controls:Card>
+                <StackPanel>
+                    <TextBlock Text="Current wallpaper"
+                               FontFamily="{DynamicResource FontFamilyApp}"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               FontSize="16" FontWeight="SemiBold"
+                               Margin="{DynamicResource MarginBottom2}" />
+                    <TextBlock Text="{Binding WallpaperPath}"
+                               FontFamily="{DynamicResource FontFamilyApp}"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               FontSize="12" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding StatusMessage}"
+                               FontFamily="{DynamicResource FontFamilyApp}"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               FontSize="12"
+                               Margin="{DynamicResource MarginTop2}" />
+                </StackPanel>
+            </controls:Card>
+
+        </StackPanel>
+    </ScrollViewer>
+
+</theme:GlassWindow>

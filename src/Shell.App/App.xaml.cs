@@ -7,6 +7,8 @@ using Shell.Core.Models;
 using Shell.Core.Services;
 using Shell.Core.Stores;
 using Shell.Theme;
+using Shell.Widgets.Interfaces;
+using Shell.Widgets.Stores;
 
 namespace Shell.App;
 
@@ -20,6 +22,7 @@ public partial class App : Application
 
         var collection = new ServiceCollection();
         collection.AddSingleton<ISettingsStore>(new JsonSettingsStore());
+        collection.AddSingleton<IWidgetLayoutStore>(new JsonWidgetLayoutStore());
         collection.AddSingleton<IWallpaperService, WallpaperService>();
         collection.AddSingleton<IPaletteService, PaletteService>();
         collection.AddSingleton<ThemeManager>();

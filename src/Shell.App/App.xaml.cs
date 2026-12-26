@@ -11,8 +11,11 @@ using Shell.Widgets.Host;
 using Shell.Widgets.Interfaces;
 using Shell.Widgets.Services;
 using Shell.Widgets.Stores;
+using Shell.Widgets.Widgets.AppLauncher;
 using Shell.Widgets.Widgets.Calendar;
 using Shell.Widgets.Widgets.Clock;
+using Shell.Widgets.Widgets.CpuRam;
+using Shell.Widgets.Widgets.Notes;
 
 namespace Shell.App;
 
@@ -29,10 +32,15 @@ public partial class App : Application
         collection.AddSingleton<IWidgetLayoutStore>(new JsonWidgetLayoutStore());
         collection.AddSingleton<IWallpaperService, WallpaperService>();
         collection.AddSingleton<IPaletteService, PaletteService>();
+        collection.AddSingleton<ISystemMetricsService, SystemMetricsService>();
         collection.AddSingleton<WallpaperBackdropService>();
         collection.AddSingleton<ThemeManager>();
         collection.AddSingleton(new WidgetDescriptor("clock", "Clock", 260, 125, () => new ClockWidgetViewModel()));
         collection.AddSingleton(new WidgetDescriptor("calendar", "Calendar", 260, 260, () => new CalendarWidgetViewModel()));
+        collection.AddSingleton(sp => new WidgetDescriptor("cpu-ram", "CPU / RAM", 260, 135,
+            () => new CpuRamWidgetViewModel(sp.GetRequiredService<ISystemMetricsService>())));
+        collection.AddSingleton(new WidgetDescriptor("notes", "Notes", 260, 160, () => new NotesWidgetViewModel()));
+        collection.AddSingleton(new WidgetDescriptor("app-launcher", "App Launcher", 260, 145, () => new AppLauncherWidgetViewModel()));
         collection.AddSingleton<WidgetHost>();
         collection.AddSingleton<WidgetManagerViewModel>();
         collection.AddSingleton<DemoViewModel>();

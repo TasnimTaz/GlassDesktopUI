@@ -1,0 +1,71 @@
+<UserControl x:Class="Shell.Widgets.Widgets.AppLauncher.AppLauncherView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:windows="clr-namespace:Shell.Widgets.Windows">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="LauncherBoolToVis" />
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ItemsControl Grid.Row="0" ItemsSource="{Binding Apps}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,6,6">
+                        <Button Content="{Binding Name}"
+                                Command="{Binding DataContext.LaunchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"
+                                Style="{StaticResource GlassButtonStyle}"
+                                FontSize="12"
+                                Padding="10,6,10,6" />
+                        <Button Content="&#x2715;"
+                                Command="{Binding DataContext.RemoveAppCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"
+                                Style="{StaticResource GlassButtonStyle}"
+                                FontSize="10"
+                                Padding="5,6,5,6"
+                                Margin="2,0,0,0"
+                                Visibility="{Binding IsEditMode, RelativeSource={RelativeSource AncestorType={x:Type windows:WidgetWindow}}, Converter={StaticResource LauncherBoolToVis}}" />
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <StackPanel Grid.Row="1"
+                    Margin="0,8,0,0"
+                    Visibility="{Binding IsEditMode, RelativeSource={RelativeSource AncestorType={x:Type windows:WidgetWindow}}, Converter={StaticResource LauncherBoolToVis}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox Grid.Column="0"
+                         Text="{Binding NewAppName, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="App label"
+                         Margin="0,0,4,0"
+                         FontSize="11" />
+                <TextBox Grid.Column="1"
+                         Text="{Binding NewAppTarget, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="Executable or URI (e.g. ms-settings:display)"
+                         Margin="0,0,4,0"
+                         FontSize="11" />
+                <Button Grid.Column="2"
+                        Content="+"
+                        Command="{Binding AddAppCommand}"
+                        Style="{StaticResource AccentButtonStyle}"
+                        FontSize="12"
+                        Padding="8,2,8,2" />
+            </Grid>
+        </StackPanel>
+    </Grid>
+</UserControl>

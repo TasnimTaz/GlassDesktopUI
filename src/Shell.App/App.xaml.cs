@@ -11,6 +11,8 @@ using Shell.Widgets.Host;
 using Shell.Widgets.Interfaces;
 using Shell.Widgets.Services;
 using Shell.Widgets.Stores;
+using Shell.Widgets.Widgets.Calendar;
+using Shell.Widgets.Widgets.Clock;
 
 namespace Shell.App;
 
@@ -29,6 +31,8 @@ public partial class App : Application
         collection.AddSingleton<IPaletteService, PaletteService>();
         collection.AddSingleton<WallpaperBackdropService>();
         collection.AddSingleton<ThemeManager>();
+        collection.AddSingleton(new WidgetDescriptor("clock", "Clock", 260, 125, () => new ClockWidgetViewModel()));
+        collection.AddSingleton(new WidgetDescriptor("calendar", "Calendar", 260, 260, () => new CalendarWidgetViewModel()));
         collection.AddSingleton<WidgetHost>();
         collection.AddSingleton<WidgetManagerViewModel>();
         collection.AddSingleton<DemoViewModel>();

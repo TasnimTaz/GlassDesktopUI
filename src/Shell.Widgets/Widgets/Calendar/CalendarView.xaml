@@ -1,0 +1,86 @@
+<UserControl x:Class="Shell.Widgets.Widgets.Calendar.CalendarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0"
+                       Text="{Binding MonthTitle}"
+                       FontFamily="{DynamicResource FontFamilyApp}"
+                       FontSize="14"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       VerticalAlignment="Center" />
+
+            <Button Grid.Column="1"
+                    Content="&#x2039;"
+                    Command="{Binding PreviousMonthCommand}"
+                    Style="{StaticResource GlassButtonStyle}"
+                    FontSize="13"
+                    Padding="8,2,8,2"
+                    Margin="0,0,4,0" />
+
+            <Button Grid.Column="2"
+                    Content="&#x203A;"
+                    Command="{Binding NextMonthCommand}"
+                    Style="{StaticResource GlassButtonStyle}"
+                    FontSize="13"
+                    Padding="8,2,8,2" />
+        </Grid>
+
+        <UniformGrid Grid.Row="1" Columns="7" Margin="0,0,0,4">
+            <TextBlock Text="Su" HorizontalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="Mo" HorizontalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="Tu" HorizontalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="We" HorizontalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="Th" HorizontalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="Fr" HorizontalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="Sa" HorizontalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+        </UniformGrid>
+
+        <ItemsControl Grid.Row="2" ItemsSource="{Binding Days}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="7" Rows="6" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border x:Name="CellBorder"
+                            CornerRadius="8"
+                            Margin="1"
+                            Padding="2">
+                        <TextBlock x:Name="DayText"
+                                   Text="{Binding Day}"
+                                   FontFamily="{DynamicResource FontFamilyApp}"
+                                   FontSize="12"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                    </Border>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
+                            <Setter TargetName="DayText" Property="Opacity" Value="0.35" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsToday}" Value="True">
+                            <Setter TargetName="CellBorder" Property="Background" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="DayText" Property="Foreground" Value="{DynamicResource TextOnAccentBrush}" />
+                            <Setter TargetName="DayText" Property="FontWeight" Value="SemiBold" />
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
+</UserControl>

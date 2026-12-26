@@ -1,0 +1,58 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- Typography and geometry tokens -->
+    <FontFamily x:Key="FontFamilyApp">Segoe UI Variable</FontFamily>
+    <CornerRadius x:Key="RadiusWindow">16</CornerRadius>
+    <CornerRadius x:Key="RadiusCard">20</CornerRadius>
+    <CornerRadius x:Key="RadiusButton">10</CornerRadius>
+    <CornerRadius x:Key="RadiusTrack">3</CornerRadius>
+
+    <sys:Double x:Key="Space1">4</sys:Double>
+    <sys:Double x:Key="Space2">8</sys:Double>
+    <sys:Double x:Key="Space3">12</sys:Double>
+    <sys:Double x:Key="Space4">16</sys:Double>
+    <sys:Double x:Key="Space6">24</sys:Double>
+
+    <Thickness x:Key="ButtonPadding">12,8,12,8</Thickness>
+
+    <Thickness x:Key="MarginBottom2">0,0,0,8</Thickness>
+    <Thickness x:Key="MarginBottom3">0,0,0,12</Thickness>
+    <Thickness x:Key="MarginBottom4">0,0,0,16</Thickness>
+    <Thickness x:Key="MarginBottom6">0,0,0,24</Thickness>
+    <Thickness x:Key="MarginRight2">0,0,8,0</Thickness>
+    <Thickness x:Key="MarginRight3">0,0,12,0</Thickness>
+    <Thickness x:Key="MarginTop2">0,8,0,0</Thickness>
+    <Thickness x:Key="MarginTop3">0,12,0,0</Thickness>
+    <Thickness x:Key="MarginLeft4">16,0,0,0</Thickness>
+    <Thickness x:Key="Margin3">12</Thickness>
+    <Thickness x:Key="Margin4">16</Thickness>
+    <Thickness x:Key="Margin6">24</Thickness>
+
+    <!-- Color tokens: all consumers must read these via DynamicResource -->
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#0F172A" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#475569" />
+    <SolidColorBrush x:Key="TextOnAccentBrush" Color="#FFFFFF" />
+
+    <SolidColorBrush x:Key="AccentBrush" Color="#2563EB" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#1D4ED8" />
+    <SolidColorBrush x:Key="AccentSubtleBrush" Color="#332563EB" />
+
+    <SolidColorBrush x:Key="GlassSurfaceBrush" Color="#9CF4F6FA" />
+    <SolidColorBrush x:Key="GlassFallbackBrush" Color="#EEF2F8" />
+    <SolidColorBrush x:Key="CardSurfaceBrush" Color="#B3FFFFFF" />
+    <SolidColorBrush x:Key="ButtonSurfaceBrush" Color="#CCFFFFFF" />
+    <SolidColorBrush x:Key="HoverOverlayBrush" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="GlassBorderBrush" Color="#1FFFFFFF" />
+
+    <SolidColorBrush x:Key="TrackBrush" Color="#550F172A" />
+    <SolidColorBrush x:Key="ThumbBrush" Color="#2563EB" />
+
+    <SolidColorBrush x:Key="Swatch1Brush" Color="#60A5FA" />
+    <SolidColorBrush x:Key="Swatch2Brush" Color="#818CF8" />
+    <SolidColorBrush x:Key="Swatch3Brush" Color="#2DD4BF" />
+    <SolidColorBrush x:Key="Swatch4Brush" Color="#94A3B8" />
+    <SolidColorBrush x:Key="Swatch5Brush" Color="#1E293B" />
+
+</ResourceDictionary>

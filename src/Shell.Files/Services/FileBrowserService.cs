@@ -10,11 +10,19 @@ namespace Shell.Files.Services;
 public sealed class FileBrowserService
 {
     private readonly ShellIconService _icons;
+    private readonly Func<string, FileOperationResult> _recycle;
 
     public FileBrowserService(ShellIconService icons)
+        : this(icons, SendToRecycleBinCore)
+    {
+    }
+
+    internal FileBrowserService(ShellIconService icons, Func<string, FileOperationResult> recycle)
     {
         ArgumentNullException.ThrowIfNull(icons);
+        ArgumentNullException.ThrowIfNull(recycle);
         _icons = icons;
+        _recycle = recycle;
     }
 
     public IReadOnlyList<DriveEntry> GetDrives()
@@ -199,23 +207,22 @@ public sealed class FileBrowserService
     public FileOperationResult Copy(string sourcePath, string destinationFolder, bool overwrite)
     {
         string name = Path.GetFileName(sourcePath);
+        if (string.IsNullOrEmpty(name))
+        {
+            return new FileOperationResult(false, "Invalid source path.");
+        }
+
         string target = Path.Combine(destinationFolder, name);
+        if (PrepareTarget(sourcePath, target, overwrite) is { } failure)
+        {
+            return failure;
+        }
 
         if (Directory.Exists(sourcePath))
         {
-            if (FileOperationGuard.IsSubpathOrSame(sourcePath, destinationFolder))
-            {
-                return new FileOperationResult(false, "Cannot copy a folder into itself.");
-            }
-
-            if (!overwrite && FileOperationGuard.WouldOverwrite(target))
-            {
-                return new FileOperationResult(false, $"\"{name}\" already exists in destination.");
-            }
-
             try
             {
-                CopyDirectoryRecursive(sourcePath, target, overwrite);
+                CopyDirectoryRecursive(sourcePath, target);
                 return new FileOperationResult(true, $"Copied \"{name}\".", target);
             }
             catch (Exception ex)
@@ -226,14 +233,9 @@ public sealed class FileBrowserService
 
         if (File.Exists(sourcePath))
         {
-            if (!overwrite && FileOperationGuard.WouldOverwrite(target))
-            {
-                return new FileOperationResult(false, $"\"{name}\" already exists in destination.");
-            }
-
             try
             {
-                File.Copy(sourcePath, target, overwrite);
+                File.Copy(sourcePath, target, overwrite: false);
                 return new FileOperationResult(true, $"Copied \"{name}\".", target);
             }
             catch (Exception ex)
@@ -248,30 +250,48 @@ public sealed class FileBrowserService
     public FileOperationResult Move(string sourcePath, string destinationFolder, bool overwrite)
     {
         string name = Path.GetFileName(sourcePath);
+        if (string.IsNullOrEmpty(name))
+        {
+            return new FileOperationResult(false, "Invalid source path.");
+        }
+
         string target = Path.Combine(destinationFolder, name);
+        if (PrepareTarget(sourcePath, target, overwrite) is { } failure)
+        {
+            return failure;
+        }
+
+        // Cross-volume moves cannot pass through the Recycle Bin; refuse rather than permanently delete the source.
+        if (!FileOperationGuard.IsSameVolume(sourcePath, target) &&
+            !FileOperationGuard.CanUseRecycleBin(sourcePath))
+        {
+            return new FileOperationResult(false,
+                "Cannot move from a drive without a Recycle Bin (this would permanently delete the source).");
+        }
 
         if (Directory.Exists(sourcePath))
         {
-            if (FileOperationGuard.IsSubpathOrSame(sourcePath, destinationFolder))
-            {
-                return new FileOperationResult(false, "Cannot move a folder into itself.");
-            }
-
-            if (FileOperationGuard.WouldOverwrite(target))
-            {
-                if (!overwrite)
-                {
-                    return new FileOperationResult(false, $"\"{name}\" already exists in destination.");
-                }
-
-                // Recycle existing target before moving when user confirmed overwrite.
-                FileSystem.DeleteDirectory(target, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
-            }
-
             try
             {
                 Directory.Move(sourcePath, target);
                 return new FileOperationResult(true, $"Moved \"{name}\".", target);
+            }
+            catch (Exception ex) when (Directory.Exists(sourcePath) && !Directory.Exists(target))
+            {
+                // Directory.Move only works within one volume: copy first, then recycle the source.
+                try
+                {
+                    CopyDirectoryRecursive(sourcePath, target);
+                    FileOperationResult recycled = SendToRecycleBin(sourcePath);
+                    return recycled.Success
+                        ? new FileOperationResult(true, $"Moved \"{name}\".", target)
+                        : new FileOperationResult(false, $"Copied \"{name}\" but could not recycle source: {recycled.Message}");
+                }
+                catch (Exception copyEx)
+                {
+                    try { Directory.Delete(target, recursive: true); } catch { /* best-effort cleanup of partial copy */ }
+                    return new FileOperationResult(false, $"Move failed: {ex.Message} (copy fallback: {copyEx.Message})");
+                }
             }
             catch (Exception ex)
             {
@@ -281,14 +301,25 @@ public sealed class FileBrowserService
 
         if (File.Exists(sourcePath))
         {
-            if (FileOperationGuard.WouldOverwrite(target) && !overwrite)
+            if (!FileOperationGuard.IsSameVolume(sourcePath, target))
             {
-                return new FileOperationResult(false, $"\"{name}\" already exists in destination.");
+                try
+                {
+                    File.Copy(sourcePath, target, overwrite: false);
+                    FileOperationResult recycled = SendToRecycleBin(sourcePath);
+                    return recycled.Success
+                        ? new FileOperationResult(true, $"Moved \"{name}\".", target)
+                        : new FileOperationResult(false, $"Copied \"{name}\" but could not recycle source: {recycled.Message}");
+                }
+                catch (Exception ex)
+                {
+                    return new FileOperationResult(false, $"Move failed: {ex.Message}");
+                }
             }
 
             try
             {
-                File.Move(sourcePath, target, overwrite);
+                File.Move(sourcePath, target, overwrite: false);
                 return new FileOperationResult(true, $"Moved \"{name}\".", target);
             }
             catch (Exception ex)
@@ -301,6 +332,17 @@ public sealed class FileBrowserService
     }
 
     public FileOperationResult SendToRecycleBin(string path)
+    {
+        if (!FileOperationGuard.CanUseRecycleBin(path))
+        {
+            return new FileOperationResult(false,
+                "Recycle Bin is unavailable on removable or network drives; delete was blocked to prevent permanent loss.");
+        }
+
+        return _recycle(path);
+    }
+
+    private static FileOperationResult SendToRecycleBinCore(string path)
     {
         try
         {
@@ -324,20 +366,46 @@ public sealed class FileBrowserService
         }
     }
 
-    private static void CopyDirectoryRecursive(string sourceDir, string targetDir, bool overwrite)
+    private FileOperationResult? PrepareTarget(string source, string target, bool overwrite)
+    {
+        if (!File.Exists(source) && !Directory.Exists(source))
+        {
+            return new FileOperationResult(false, "Source item does not exist.");
+        }
+
+        if (FileOperationGuard.IsSubpathOrSame(target, source) ||
+            FileOperationGuard.IsSubpathOrSame(source, target))
+        {
+            return new FileOperationResult(false, "Cannot paste an item over or into itself.");
+        }
+
+        if (!FileOperationGuard.WouldOverwrite(target))
+        {
+            return null;
+        }
+
+        if (!overwrite)
+        {
+            return new FileOperationResult(false, "Item already exists in destination.");
+        }
+
+        // Never overwrite via File.Copy/Move(..., true): recycle the existing target first.
+        FileOperationResult recycled = SendToRecycleBin(target);
+        return recycled.Success ? null : recycled;
+    }
+
+    private static void CopyDirectoryRecursive(string sourceDir, string targetDir)
     {
         Directory.CreateDirectory(targetDir);
 
         foreach (string file in Directory.GetFiles(sourceDir))
         {
-            string dest = Path.Combine(targetDir, Path.GetFileName(file));
-            File.Copy(file, dest, overwrite);
+            File.Copy(file, Path.Combine(targetDir, Path.GetFileName(file)), overwrite: false);
         }
 
         foreach (string subDir in Directory.GetDirectories(sourceDir))
         {
-            string destSub = Path.Combine(targetDir, Path.GetFileName(subDir));
-            CopyDirectoryRecursive(subDir, destSub, overwrite);
+            CopyDirectoryRecursive(subDir, Path.Combine(targetDir, Path.GetFileName(subDir)));
         }
     }
 }

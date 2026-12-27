@@ -85,4 +85,114 @@ public sealed class FileManagerHelperTests : IDisposable
         Assert.True(entries[0].IsDirectory);
         Assert.Equal("Alpha", entries[0].Name);
     }
+
+    [Fact]
+    public void Move_SameFolderOverwrite_RejectsWithoutRecyclingSource()
+    {
+        Directory.CreateDirectory(_tempDir);
+        var recycled = new List<string>();
+        var service = new FileBrowserService(new ShellIconService(), path =>
+        {
+            recycled.Add(path);
+            return new FileOperationResult(true, "Recycled");
+        });
+
+        string folder = Path.Combine(_tempDir, "Payload");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "data.txt"), "important");
+
+        FileOperationResult result = service.Move(folder, _tempDir, overwrite: true);
+
+        Assert.False(result.Success);
+        Assert.Contains("itself", result.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Empty(recycled);
+        Assert.True(File.Exists(Path.Combine(folder, "data.txt")));
+        Assert.Equal("important", File.ReadAllText(Path.Combine(folder, "data.txt")));
+    }
+
+    [Fact]
+    public void Copy_Overwrite_RecyclesExistingTargetFirst()
+    {
+        Directory.CreateDirectory(_tempDir);
+        string recycleBin = Path.Combine(_tempDir, "RecycledHold");
+        Directory.CreateDirectory(recycleBin);
+        var service = new FileBrowserService(new ShellIconService(), path =>
+        {
+            string held = Path.Combine(recycleBin, Path.GetFileName(path));
+            if (Directory.Exists(path)) Directory.Move(path, held);
+            else if (File.Exists(path)) File.Move(path, held);
+            return new FileOperationResult(true, "Recycled");
+        });
+
+        string sourceDir = Path.Combine(_tempDir, "Source");
+        string destDir = Path.Combine(_tempDir, "Dest");
+        Directory.CreateDirectory(sourceDir);
+        Directory.CreateDirectory(destDir);
+        Directory.CreateDirectory(Path.Combine(sourceDir, "Bundle"));
+        Directory.CreateDirectory(Path.Combine(destDir, "Bundle"));
+        File.WriteAllText(Path.Combine(sourceDir, "Bundle", "new.txt"), "new");
+        File.WriteAllText(Path.Combine(destDir, "Bundle", "old.txt"), "old");
+
+        FileOperationResult result = service.Copy(Path.Combine(sourceDir, "Bundle"), destDir, overwrite: true);
+
+        Assert.True(result.Success);
+        Assert.True(File.Exists(Path.Combine(destDir, "Bundle", "new.txt")));
+        Assert.False(File.Exists(Path.Combine(destDir, "Bundle", "old.txt")));
+        Assert.True(File.Exists(Path.Combine(recycleBin, "Bundle", "old.txt")));
+        Assert.Equal("old", File.ReadAllText(Path.Combine(recycleBin, "Bundle", "old.txt")));
+    }
+
+    [Fact]
+    public void Move_Overwrite_WhenRecycleFails_KeepsSourceAndTarget()
+    {
+        Directory.CreateDirectory(_tempDir);
+        var service = new FileBrowserService(new ShellIconService(), _ =>
+            new FileOperationResult(false, "Recycle Bin unavailable"));
+
+        string sourceDir = Path.Combine(_tempDir, "Incoming");
+        string destDir = Path.Combine(_tempDir, "Existing");
+        Directory.CreateDirectory(sourceDir);
+        Directory.CreateDirectory(destDir);
+        File.WriteAllText(Path.Combine(sourceDir, "item.txt"), "incoming");
+        File.WriteAllText(Path.Combine(destDir, "item.txt"), "existing");
+
+        FileOperationResult result = service.Move(Path.Combine(sourceDir, "item.txt"), destDir, overwrite: true);
+
+        Assert.False(result.Success);
+        Assert.Equal("incoming", File.ReadAllText(Path.Combine(sourceDir, "item.txt")));
+        Assert.Equal("existing", File.ReadAllText(Path.Combine(destDir, "item.txt")));
+    }
+
+    [Fact]
+    public void Move_FolderCopyFallback_RecyclesSourceOnlyAfterCopySucceeds()
+    {
+        Directory.CreateDirectory(_tempDir);
+        var recycled = new List<string>();
+        var service = new FileBrowserService(new ShellIconService(), path =>
+        {
+            recycled.Add(path);
+            Directory.Delete(path, recursive: true);
+            return new FileOperationResult(true, "Recycled");
+        });
+
+        string source = Path.Combine(_tempDir, "CrossVolume");
+        Directory.CreateDirectory(Path.Combine(source, "nested"));
+        File.WriteAllText(Path.Combine(source, "nested", "keep.txt"), "keep");
+        string missingParent = Path.Combine(_tempDir, "NotYetCreated", "Target");
+
+        // Directory.Move fails when the parent is missing; the copy+recycle fallback must recover.
+        FileOperationResult result = service.Move(source, missingParent, overwrite: false);
+
+        Assert.True(result.Success);
+        Assert.Equal("keep", File.ReadAllText(Path.Combine(missingParent, "CrossVolume", "nested", "keep.txt")));
+        Assert.False(Directory.Exists(source));
+        Assert.Equal(new[] { source }, recycled);
+    }
+
+    [Fact]
+    public void CanUseRecycleBin_TrueForLocalFixedDrive()
+    {
+        Assert.True(FileOperationGuard.CanUseRecycleBin(_tempDir));
+        Assert.True(FileOperationGuard.IsSameVolume(_tempDir, Path.Combine(_tempDir, "x")));
+    }
 }

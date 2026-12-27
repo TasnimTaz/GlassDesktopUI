@@ -39,4 +39,35 @@ public static class FileOperationGuard
 
         return dst.StartsWith(src + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>
+    /// Only fixed local drives reliably support the Windows Recycle Bin.
+    /// Removable/network drives usually delete permanently, so destructive operations are blocked there.
+    /// </summary>
+    public static bool CanUseRecycleBin(string path)
+    {
+        try
+        {
+            string? root = Path.GetPathRoot(Path.GetFullPath(path));
+            if (string.IsNullOrWhiteSpace(root))
+            {
+                return false;
+            }
+
+            var drive = new DriveInfo(root);
+            return drive.IsReady && drive.DriveType == DriveType.Fixed;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static bool IsSameVolume(string pathA, string pathB)
+    {
+        string? rootA = Path.GetPathRoot(Path.GetFullPath(pathA));
+        string? rootB = Path.GetPathRoot(Path.GetFullPath(pathB));
+        return !string.IsNullOrWhiteSpace(rootA)
+            && string.Equals(rootA, rootB, StringComparison.OrdinalIgnoreCase);
+    }
 }

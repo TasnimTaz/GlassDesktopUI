@@ -217,15 +217,27 @@ public sealed partial class FileManagerViewModel : ObservableObject, IDisposable
         }
 
         string name = Path.GetFileName(_clipboardPath);
-        string destTarget = Path.Combine(CurrentPath, name);
-        bool overwrite = false;
+        if (string.IsNullOrEmpty(name))
+        {
+            StatusMessage = "Invalid clipboard item.";
+            return;
+        }
 
+        string destTarget = Path.Combine(CurrentPath, name);
+        if (FileOperationGuard.IsSubpathOrSame(destTarget, _clipboardPath) ||
+            FileOperationGuard.IsSubpathOrSame(_clipboardPath, destTarget))
+        {
+            StatusMessage = "Cannot paste an item over or into itself.";
+            return;
+        }
+
+        bool overwrite = false;
         if (FileOperationGuard.WouldOverwrite(destTarget))
         {
             bool confirmed = ConfirmCallback?.Invoke(
                 "Confirm Overwrite",
                 $"Replace \"{name}\"?",
-                $"\"{name}\" already exists in {CurrentPath}. Replace it?",
+                $"\"{name}\" already exists in {CurrentPath}. The existing item will be moved to the Recycle Bin first. Replace it?",
                 "Replace") ?? false;
             if (!confirmed)
             {
@@ -236,9 +248,12 @@ public sealed partial class FileManagerViewModel : ObservableObject, IDisposable
             overwrite = true;
         }
 
-        FileOperationResult result = _clipboardIsMove
-            ? _browser.Move(_clipboardPath, CurrentPath, overwrite)
-            : _browser.Copy(_clipboardPath, CurrentPath, overwrite);
+        string source = _clipboardPath;
+        string destination = CurrentPath;
+        bool isMove = _clipboardIsMove;
+        FileOperationResult result = await Task.Run(() => isMove
+            ? _browser.Move(source, destination, overwrite)
+            : _browser.Copy(source, destination, overwrite));
 
         StatusMessage = result.Message;
         if (result.Success)
@@ -264,6 +279,13 @@ public sealed partial class FileManagerViewModel : ObservableObject, IDisposable
             return;
         }
 
+        string path = SelectedEntry.FullPath;
+        if (!FileOperationGuard.CanUseRecycleBin(path))
+        {
+            StatusMessage = "Recycle Bin is unavailable on this drive; delete was blocked to prevent permanent loss.";
+            return;
+        }
+
         bool confirmed = ConfirmCallback?.Invoke(
             "Move to Recycle Bin",
             $"Move \"{SelectedEntry.Name}\" to the Recycle Bin?",
@@ -276,7 +298,7 @@ public sealed partial class FileManagerViewModel : ObservableObject, IDisposable
             return;
         }
 
-        FileOperationResult result = _browser.SendToRecycleBin(SelectedEntry.FullPath);
+        FileOperationResult result = await Task.Run(() => _browser.SendToRecycleBin(path));
         StatusMessage = result.Message;
         if (result.Success)
         {

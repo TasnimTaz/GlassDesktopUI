@@ -32,6 +32,7 @@
     <ProjectReference Include="..\..\src\Shell.Theme\Shell.Theme.csproj" />
     <ProjectReference Include="..\..\src\Shell.Widgets\Shell.Widgets.csproj" />
     <ProjectReference Include="..\..\src\Shell.Monitor\Shell.Monitor.csproj" />
+    <ProjectReference Include="..\..\src\Shell.Files\Shell.Files.csproj" />
     <ProjectReference Include="..\..\src\Shell.App\Shell.App.csproj" />
   </ItemGroup>
 

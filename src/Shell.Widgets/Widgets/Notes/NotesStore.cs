@@ -38,9 +38,22 @@ public sealed class NotesStore
             NotesDocument? doc = JsonSerializer.Deserialize<NotesDocument>(json, SerializerOptions);
             return doc?.Text ?? string.Empty;
         }
-        catch (IOException) { return string.Empty; }
-        catch (UnauthorizedAccessException) { return string.Empty; }
-        catch (JsonException) { return string.Empty; }
+        catch (IOException) { PreserveBackup(); return string.Empty; }
+        catch (UnauthorizedAccessException) { PreserveBackup(); return string.Empty; }
+        catch (JsonException) { PreserveBackup(); return string.Empty; }
+    }
+
+    private void PreserveBackup()
+    {
+        try
+        {
+            if (File.Exists(StorePath))
+            {
+                File.Copy(StorePath, StorePath + ".bak", overwrite: true);
+            }
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
     public void Save(string text)

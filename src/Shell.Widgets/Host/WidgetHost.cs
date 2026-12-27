@@ -23,6 +23,8 @@ public sealed class WidgetHost : IDisposable
     private readonly Dictionary<string, WidgetWindow> _windows = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, IWidget> _widgets = new(StringComparer.OrdinalIgnoreCase);
     private WidgetSettings _settings = WidgetSettings.CreateDefault();
+    private IReadOnlyList<MonitorInfoModel> _monitors = Array.Empty<MonitorInfoModel>();
+    private Rect _virtualBounds;
     private bool _initialized;
     private bool _disposed;
 
@@ -179,7 +181,7 @@ public sealed class WidgetHost : IDisposable
         _backdropService.BackdropUpdated -= OnBackdropUpdated;
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
 
-        foreach (WidgetWindow window in _windows.Values)
+        foreach (WidgetWindow window in _windows.Values.ToList())
         {
             window.Close();
         }
@@ -221,8 +223,11 @@ public sealed class WidgetHost : IDisposable
 
     private void SyncWindows()
     {
-        IReadOnlyList<MonitorInfoModel> monitors = MonitorService.GetMonitors();
-        Rect virtualBounds = MonitorService.GetVirtualScreenDipBounds(monitors);
+        // Keep the monitor list in sync so LocationChanged/SizeChanged always use the current layout.
+        _monitors = MonitorService.GetMonitors();
+        _virtualBounds = MonitorService.GetVirtualScreenDipBounds(_monitors);
+        IReadOnlyList<MonitorInfoModel> monitors = _monitors;
+        Rect virtualBounds = _virtualBounds;
 
         foreach (WidgetDescriptor d in _descriptors)
         {
@@ -264,8 +269,15 @@ public sealed class WidgetHost : IDisposable
                 };
                 window.HideRequested += (_, _) => SetWidgetEnabled(d.Id, false);
                 window.LayoutCommitted += (_, _) => OnWindowLayoutCommitted(window);
-                window.LocationChanged += (_, _) => UpdateWindowBackdrop(window, monitors, virtualBounds);
-                window.SizeChanged += (_, _) => UpdateWindowBackdrop(window, monitors, virtualBounds);
+                window.LocationChanged += (_, _) => UpdateWindowBackdrop(window, _monitors, _virtualBounds);
+                window.SizeChanged += (_, _) => UpdateWindowBackdrop(window, _monitors, _virtualBounds);
+                window.Closed += (_, _) =>
+                {
+                    if (_windows.TryGetValue(d.Id, out WidgetWindow? current) && ReferenceEquals(current, window))
+                    {
+                        _windows.Remove(d.Id);
+                    }
+                };
 
                 _windows[d.Id] = window;
             }

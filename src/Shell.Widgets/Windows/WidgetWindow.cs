@@ -52,6 +52,17 @@ public sealed class WidgetWindow : Window
         MinHeight = MinWidgetHeight;
     }
 
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        // Alt+F4 would close the window without informing WidgetHost, leaving a stale entry in _windows.
+        if (e.Key == Key.System && e.SystemKey == Key.F4)
+        {
+            e.Handled = true;
+        }
+
+        base.OnPreviewKeyDown(e);
+    }
+
     public string WidgetId { get; set; } = string.Empty;
 
     public string WidgetTitle

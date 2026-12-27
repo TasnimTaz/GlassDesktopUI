@@ -16,6 +16,7 @@ public sealed class WallpaperService : IWallpaperService
     private readonly ISettingsStore _settingsStore;
     private readonly SynchronizationContext? _uiContext;
     private string _currentPath;
+    private string _lastSystemPath;
     private bool _isManual;
     private bool _disposed;
 
@@ -26,7 +27,8 @@ public sealed class WallpaperService : IWallpaperService
         _uiContext = uiContext ?? SynchronizationContext.Current;
 
         AppSettings settings = _settingsStore.Load();
-        string systemPath = ReadSystemWallpaperPath();
+        string systemPath = ResolveReadablePath(ReadSystemWallpaperPath());
+        _lastSystemPath = systemPath;
 
         if (!string.IsNullOrWhiteSpace(settings.ManualWallpaperPath)
             && File.Exists(settings.ManualWallpaperPath))
@@ -74,7 +76,9 @@ public sealed class WallpaperService : IWallpaperService
 
     public void Refresh()
     {
-        Update(ResolveReadablePath(ReadSystemWallpaperPath()), isManual: false);
+        string newPath = ResolveReadablePath(ReadSystemWallpaperPath());
+        _lastSystemPath = newPath;
+        Update(newPath, isManual: false);
     }
 
     public void Dispose()
@@ -96,6 +100,15 @@ public sealed class WallpaperService : IWallpaperService
         }
 
         string newPath = ResolveReadablePath(ReadSystemWallpaperPath());
+
+        // Any desktop preference change (taskbar, theme, etc.) can fire this event without
+        // changing the wallpaper. Do not discard the user's manual image in that case.
+        if (_isManual && string.Equals(newPath, _lastSystemPath, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _lastSystemPath = newPath;
 
         // A new system wallpaper takes precedence over a previous manual override.
         if (_isManual)

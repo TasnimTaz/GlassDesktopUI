@@ -36,5 +36,7 @@ public sealed class NotesStoreTests : IDisposable
 
         var store = new NotesStore(path);
         Assert.Equal(string.Empty, store.Load());
+        Assert.True(File.Exists(path + ".bak"));
+        Assert.Equal("not valid json", File.ReadAllText(path + ".bak"));
     }
 }

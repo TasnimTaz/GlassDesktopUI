@@ -1,0 +1,37 @@
+<theme:GlassWindow x:Class="Shell.Files.Views.FilePromptDialog"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:theme="clr-namespace:Shell.Theme.Windows;assembly=Shell.Theme"
+                   Title="Input"
+                   Width="420" Height="210"
+                   ResizeMode="NoResize"
+                   WindowStartupLocation="CenterOwner">
+    <Grid Margin="{DynamicResource Margin6}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding PromptText}"
+                       FontFamily="{DynamicResource FontFamilyApp}"
+                       FontSize="14" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       Margin="{DynamicResource MarginBottom2}" />
+            <TextBox x:Name="InputBox"
+                     Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}"
+                     Padding="10,7"
+                     FontFamily="{DynamicResource FontFamilyApp}" FontSize="13"
+                     Foreground="{DynamicResource TextPrimaryBrush}"
+                     Background="{DynamicResource ButtonSurfaceBrush}"
+                     BorderBrush="{DynamicResource GlassBorderBrush}" BorderThickness="1" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancel" Style="{StaticResource GlassButtonStyle}" IsCancel="True"
+                    Click="OnCancelClick" Margin="{DynamicResource MarginRight3}" />
+            <Button Content="OK" Style="{StaticResource AccentButtonStyle}" IsDefault="True"
+                    Click="OnOkClick" />
+        </StackPanel>
+    </Grid>
+</theme:GlassWindow>

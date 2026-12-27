@@ -31,7 +31,7 @@
             <Button Grid.Column="1"
                     Content="{Binding FormatLabel}"
                     Command="{Binding ToggleFormatCommand}"
-                    Style="{StaticResource GlassButtonStyle}"
+                    Style="{DynamicResource GlassButtonStyle}"
                     FontSize="11"
                     Padding="8,4,8,4"
                     VerticalAlignment="Center" />

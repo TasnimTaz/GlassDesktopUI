@@ -163,7 +163,7 @@
             <Button Grid.Column="2"
                     Content="End task"
                     Command="{Binding EndSelectedTaskCommand}"
-                    Style="{StaticResource AccentButtonStyle}" />
+                    Style="{DynamicResource AccentButtonStyle}" />
         </Grid>
 
         <!-- Virtualized Process Table -->
@@ -184,13 +184,13 @@
                     </Grid.ColumnDefinitions>
 
                     <Button Grid.Column="0" Content="Name" Command="{Binding SortByCommand}" CommandParameter="Name"
-                            Style="{StaticResource GlassButtonStyle}" HorizontalContentAlignment="Left" Padding="8,5" Margin="0,0,6,0" />
+                            Style="{DynamicResource GlassButtonStyle}" HorizontalContentAlignment="Left" Padding="8,5" Margin="0,0,6,0" />
                     <Button Grid.Column="1" Content="PID" Command="{Binding SortByCommand}" CommandParameter="Pid"
-                            Style="{StaticResource GlassButtonStyle}" HorizontalContentAlignment="Right" Padding="8,5" Margin="0,0,6,0" />
+                            Style="{DynamicResource GlassButtonStyle}" HorizontalContentAlignment="Right" Padding="8,5" Margin="0,0,6,0" />
                     <Button Grid.Column="2" Content="CPU %" Command="{Binding SortByCommand}" CommandParameter="Cpu"
-                            Style="{StaticResource GlassButtonStyle}" HorizontalContentAlignment="Right" Padding="8,5" Margin="0,0,6,0" />
+                            Style="{DynamicResource GlassButtonStyle}" HorizontalContentAlignment="Right" Padding="8,5" Margin="0,0,6,0" />
                     <Button Grid.Column="3" Content="Memory" Command="{Binding SortByCommand}" CommandParameter="Memory"
-                            Style="{StaticResource GlassButtonStyle}" HorizontalContentAlignment="Right" Padding="8,5" />
+                            Style="{DynamicResource GlassButtonStyle}" HorizontalContentAlignment="Right" Padding="8,5" />
                 </Grid>
 
                 <!-- Virtualized ListBox -->

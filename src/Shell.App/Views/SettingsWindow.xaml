@@ -26,22 +26,22 @@
 
             <Button Content="Appearance"
                     Command="{Binding SelectSectionCommand}" CommandParameter="Appearance"
-                    Style="{StaticResource GlassButtonStyle}"
+                    Style="{DynamicResource GlassButtonStyle}"
                     HorizontalContentAlignment="Left"
                     Margin="{DynamicResource MarginBottom2}" />
             <Button Content="Widgets"
                     Command="{Binding SelectSectionCommand}" CommandParameter="Widgets"
-                    Style="{StaticResource GlassButtonStyle}"
+                    Style="{DynamicResource GlassButtonStyle}"
                     HorizontalContentAlignment="Left"
                     Margin="{DynamicResource MarginBottom2}" />
             <Button Content="Windows Shortcuts"
                     Command="{Binding SelectSectionCommand}" CommandParameter="Shortcuts"
-                    Style="{StaticResource GlassButtonStyle}"
+                    Style="{DynamicResource GlassButtonStyle}"
                     HorizontalContentAlignment="Left"
                     Margin="{DynamicResource MarginBottom2}" />
             <Button Content="System"
                     Command="{Binding SelectSectionCommand}" CommandParameter="System"
-                    Style="{StaticResource GlassButtonStyle}"
+                    Style="{DynamicResource GlassButtonStyle}"
                     HorizontalContentAlignment="Left" />
         </StackPanel>
 
@@ -121,7 +121,7 @@
                                          BorderBrush="{DynamicResource GlassBorderBrush}" BorderThickness="1"
                                          Margin="{DynamicResource MarginRight3}" />
                                 <Button Content="Clear override" Command="{Binding ClearAccentOverrideCommand}"
-                                        Style="{StaticResource GlassButtonStyle}" />
+                                        Style="{DynamicResource GlassButtonStyle}" />
                             </StackPanel>
 
                             <!-- Live Preview -->
@@ -131,9 +131,9 @@
                                     CornerRadius="{DynamicResource RadiusCard}"
                                     Padding="14">
                                 <StackPanel Orientation="Horizontal">
-                                    <Button Content="Accent Preview" Style="{StaticResource AccentButtonStyle}"
+                                    <Button Content="Accent Preview" Style="{DynamicResource AccentButtonStyle}"
                                             Margin="{DynamicResource MarginRight3}" />
-                                    <Button Content="Glass Button" Style="{StaticResource GlassButtonStyle}" />
+                                    <Button Content="Glass Button" Style="{DynamicResource GlassButtonStyle}" />
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -164,11 +164,11 @@
 
                             <WrapPanel>
                                 <Button Content="Reset layout" Command="{Binding Widgets.ResetLayoutCommand}"
-                                        Style="{StaticResource GlassButtonStyle}" Margin="{DynamicResource MarginRight3}" />
+                                        Style="{DynamicResource GlassButtonStyle}" Margin="{DynamicResource MarginRight3}" />
                                 <Button Content="Export layout..." Command="{Binding ExportWidgetLayoutCommand}"
-                                        Style="{StaticResource GlassButtonStyle}" Margin="{DynamicResource MarginRight3}" />
+                                        Style="{DynamicResource GlassButtonStyle}" Margin="{DynamicResource MarginRight3}" />
                                 <Button Content="Import layout..." Command="{Binding ImportWidgetLayoutCommand}"
-                                        Style="{StaticResource AccentButtonStyle}" />
+                                        Style="{DynamicResource AccentButtonStyle}" />
                             </WrapPanel>
                         </StackPanel>
 
@@ -185,15 +185,15 @@
 
                             <WrapPanel>
                                 <Button Content="Display" Command="{Binding LaunchShortcutCommand}" CommandParameter="ms-settings:display"
-                                        Style="{StaticResource GlassButtonStyle}" Margin="0,0,10,10" />
+                                        Style="{DynamicResource GlassButtonStyle}" Margin="0,0,10,10" />
                                 <Button Content="Personalization" Command="{Binding LaunchShortcutCommand}" CommandParameter="ms-settings:personalization"
-                                        Style="{StaticResource GlassButtonStyle}" Margin="0,0,10,10" />
+                                        Style="{DynamicResource GlassButtonStyle}" Margin="0,0,10,10" />
                                 <Button Content="Network" Command="{Binding LaunchShortcutCommand}" CommandParameter="ms-settings:network"
-                                        Style="{StaticResource GlassButtonStyle}" Margin="0,0,10,10" />
+                                        Style="{DynamicResource GlassButtonStyle}" Margin="0,0,10,10" />
                                 <Button Content="System" Command="{Binding LaunchShortcutCommand}" CommandParameter="ms-settings:system"
-                                        Style="{StaticResource GlassButtonStyle}" Margin="0,0,10,10" />
+                                        Style="{DynamicResource GlassButtonStyle}" Margin="0,0,10,10" />
                                 <Button Content="Task Manager" Command="{Binding LaunchShortcutCommand}" CommandParameter="taskmgr.exe"
-                                        Style="{StaticResource AccentButtonStyle}" Margin="0,0,10,10" />
+                                        Style="{DynamicResource AccentButtonStyle}" Margin="0,0,10,10" />
                             </WrapPanel>
                         </StackPanel>
 

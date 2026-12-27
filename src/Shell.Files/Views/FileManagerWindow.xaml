@@ -24,13 +24,13 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="{DynamicResource MarginRight3}">
-                <Button Content="&#x2190;" Command="{Binding GoBackCommand}" Style="{StaticResource GlassButtonStyle}"
+                <Button Content="&#x2190;" Command="{Binding GoBackCommand}" Style="{DynamicResource GlassButtonStyle}"
                         ToolTip="Back" Margin="0,0,6,0" />
-                <Button Content="&#x2192;" Command="{Binding GoForwardCommand}" Style="{StaticResource GlassButtonStyle}"
+                <Button Content="&#x2192;" Command="{Binding GoForwardCommand}" Style="{DynamicResource GlassButtonStyle}"
                         ToolTip="Forward" Margin="0,0,6,0" />
-                <Button Content="&#x2191;" Command="{Binding GoUpCommand}" Style="{StaticResource GlassButtonStyle}"
+                <Button Content="&#x2191;" Command="{Binding GoUpCommand}" Style="{DynamicResource GlassButtonStyle}"
                         ToolTip="Up" Margin="0,0,6,0" />
-                <Button Content="&#x21BB;" Command="{Binding RefreshCommand}" Style="{StaticResource GlassButtonStyle}"
+                <Button Content="&#x21BB;" Command="{Binding RefreshCommand}" Style="{DynamicResource GlassButtonStyle}"
                         ToolTip="Refresh" />
             </StackPanel>
 
@@ -48,7 +48,7 @@
                                 <Button Content="{Binding Label}"
                                         Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         CommandParameter="{Binding FullPath}"
-                                        Style="{StaticResource GlassButtonStyle}"
+                                        Style="{DynamicResource GlassButtonStyle}"
                                         FontSize="12" Padding="8,5" />
                                 <TextBlock Text="›" VerticalAlignment="Center" Margin="4,0"
                                            Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -70,13 +70,13 @@
 
         <!-- File Operations Toolbar -->
         <WrapPanel Grid.Row="1" Margin="{DynamicResource MarginBottom3}">
-            <Button Content="New folder" Command="{Binding NewFolderCommand}" Style="{StaticResource AccentButtonStyle}" Margin="0,0,8,0" />
-            <Button Content="Open" Command="{Binding OpenSelectedCommand}" Style="{StaticResource GlassButtonStyle}" Margin="0,0,8,0" />
-            <Button Content="Rename" Command="{Binding RenameSelectedCommand}" Style="{StaticResource GlassButtonStyle}" Margin="0,0,8,0" />
-            <Button Content="Copy" Command="{Binding CopySelectedCommand}" Style="{StaticResource GlassButtonStyle}" Margin="0,0,8,0" />
-            <Button Content="Move" Command="{Binding MoveSelectedCommand}" Style="{StaticResource GlassButtonStyle}" Margin="0,0,8,0" />
-            <Button Content="Paste" Command="{Binding PasteCommand}" Style="{StaticResource GlassButtonStyle}" Margin="0,0,8,0" />
-            <Button Content="Delete (Recycle Bin)" Command="{Binding DeleteSelectedCommand}" Style="{StaticResource GlassButtonStyle}" />
+            <Button Content="New folder" Command="{Binding NewFolderCommand}" Style="{DynamicResource AccentButtonStyle}" Margin="0,0,8,0" />
+            <Button Content="Open" Command="{Binding OpenSelectedCommand}" Style="{DynamicResource GlassButtonStyle}" Margin="0,0,8,0" />
+            <Button Content="Rename" Command="{Binding RenameSelectedCommand}" Style="{DynamicResource GlassButtonStyle}" Margin="0,0,8,0" />
+            <Button Content="Copy" Command="{Binding CopySelectedCommand}" Style="{DynamicResource GlassButtonStyle}" Margin="0,0,8,0" />
+            <Button Content="Move" Command="{Binding MoveSelectedCommand}" Style="{DynamicResource GlassButtonStyle}" Margin="0,0,8,0" />
+            <Button Content="Paste" Command="{Binding PasteCommand}" Style="{DynamicResource GlassButtonStyle}" Margin="0,0,8,0" />
+            <Button Content="Delete (Recycle Bin)" Command="{Binding DeleteSelectedCommand}" Style="{DynamicResource GlassButtonStyle}" />
         </WrapPanel>
 
         <!-- Sidebar + Virtualized File List -->
@@ -100,7 +100,7 @@
                                     <Button Content="{Binding Label}"
                                             Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                             CommandParameter="{Binding FullPath}"
-                                            Style="{StaticResource GlassButtonStyle}"
+                                            Style="{DynamicResource GlassButtonStyle}"
                                             HorizontalContentAlignment="Left"
                                             FontSize="12" Padding="10,6"
                                             Margin="0,0,0,6" />
@@ -118,7 +118,7 @@
                                     <Button Content="{Binding DisplayText}"
                                             Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                             CommandParameter="{Binding RootPath}"
-                                            Style="{StaticResource GlassButtonStyle}"
+                                            Style="{DynamicResource GlassButtonStyle}"
                                             HorizontalContentAlignment="Left"
                                             FontSize="12" Padding="10,6"
                                             Margin="0,0,0,6" />

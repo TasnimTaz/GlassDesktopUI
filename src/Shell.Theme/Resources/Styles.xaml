@@ -43,7 +43,7 @@
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="HoverOverlay"
                                                          Storyboard.TargetProperty="Opacity"
-                                                         To="1" Duration="{DynamicResource HoverDuration}">
+                                                         To="1" Duration="{StaticResource HoverDuration}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
@@ -56,7 +56,7 @@
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="HoverOverlay"
                                                          Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="{DynamicResource HoverDuration}">
+                                                         To="0" Duration="{StaticResource HoverDuration}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
@@ -126,14 +126,14 @@
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="Thumb"
                                                          Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
-                                                         To="20" Duration="{DynamicResource HoverDuration}">
+                                                         To="20" Duration="{StaticResource HoverDuration}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                         <DoubleAnimation Storyboard.TargetName="ActiveTrack"
                                                          Storyboard.TargetProperty="Opacity"
-                                                         To="0.85" Duration="{DynamicResource HoverDuration}">
+                                                         To="0.85" Duration="{StaticResource HoverDuration}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
@@ -146,14 +146,14 @@
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="Thumb"
                                                          Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
-                                                         To="0" Duration="{DynamicResource HoverDuration}">
+                                                         To="0" Duration="{StaticResource HoverDuration}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                         <DoubleAnimation Storyboard.TargetName="ActiveTrack"
                                                          Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="{DynamicResource HoverDuration}">
+                                                         To="0" Duration="{StaticResource HoverDuration}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
@@ -219,7 +219,7 @@
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="HoverOverlay"
                                                          Storyboard.TargetProperty="Opacity"
-                                                         To="1" Duration="{DynamicResource HoverDuration}">
+                                                         To="1" Duration="{StaticResource HoverDuration}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
@@ -232,7 +232,7 @@
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="HoverOverlay"
                                                          Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="{DynamicResource HoverDuration}">
+                                                         To="0" Duration="{StaticResource HoverDuration}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
@@ -307,7 +307,7 @@
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="HoverOverlay"
                                                          Storyboard.TargetProperty="Opacity"
-                                                         To="0.6" Duration="{DynamicResource HoverDuration}">
+                                                         To="0.6" Duration="{StaticResource HoverDuration}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
@@ -320,7 +320,7 @@
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="HoverOverlay"
                                                          Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="{DynamicResource HoverDuration}">
+                                                         To="0" Duration="{StaticResource HoverDuration}">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>

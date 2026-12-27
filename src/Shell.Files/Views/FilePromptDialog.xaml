@@ -28,9 +28,9 @@
         </StackPanel>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="Cancel" Style="{StaticResource GlassButtonStyle}" IsCancel="True"
+            <Button Content="Cancel" Style="{DynamicResource GlassButtonStyle}" IsCancel="True"
                     Click="OnCancelClick" Margin="{DynamicResource MarginRight3}" />
-            <Button Content="OK" Style="{StaticResource AccentButtonStyle}" IsDefault="True"
+            <Button Content="OK" Style="{DynamicResource AccentButtonStyle}" IsDefault="True"
                     Click="OnOkClick" />
         </StackPanel>
     </Grid>

@@ -26,7 +26,7 @@
             <Button Grid.Column="1"
                     Content="&#x2039;"
                     Command="{Binding PreviousMonthCommand}"
-                    Style="{StaticResource GlassButtonStyle}"
+                    Style="{DynamicResource GlassButtonStyle}"
                     FontSize="13"
                     Padding="8,2,8,2"
                     Margin="0,0,4,0" />
@@ -34,7 +34,7 @@
             <Button Grid.Column="2"
                     Content="&#x203A;"
                     Command="{Binding NextMonthCommand}"
-                    Style="{StaticResource GlassButtonStyle}"
+                    Style="{DynamicResource GlassButtonStyle}"
                     FontSize="13"
                     Padding="8,2,8,2" />
         </Grid>

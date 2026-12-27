@@ -96,23 +96,23 @@
 
                     <WrapPanel Margin="{DynamicResource MarginBottom4}">
                         <Button Content="Pick wallpaper"
-                                Style="{StaticResource AccentButtonStyle}"
+                                Style="{DynamicResource AccentButtonStyle}"
                                 Command="{Binding PickWallpaperCommand}"
                                 Margin="0,0,12,8" />
                         <Button Content="Refresh palette"
-                                Style="{StaticResource GlassButtonStyle}"
+                                Style="{DynamicResource GlassButtonStyle}"
                                 Command="{Binding RefreshPaletteCommand}"
                                 Margin="0,0,12,8" />
                         <Button Content="System Dashboard"
-                                Style="{StaticResource GlassButtonStyle}"
+                                Style="{DynamicResource GlassButtonStyle}"
                                 Command="{Binding OpenDashboardCommand}"
                                 Margin="0,0,12,8" />
                         <Button Content="File Manager"
-                                Style="{StaticResource GlassButtonStyle}"
+                                Style="{DynamicResource GlassButtonStyle}"
                                 Command="{Binding OpenFileManagerCommand}"
                                 Margin="0,0,12,8" />
                         <Button Content="Settings"
-                                Style="{StaticResource GlassButtonStyle}"
+                                Style="{DynamicResource GlassButtonStyle}"
                                 Command="{Binding OpenSettingsCommand}"
                                 Margin="0,0,0,8" />
                     </WrapPanel>
@@ -173,11 +173,11 @@
 
                     <StackPanel Orientation="Horizontal">
                         <Button Content="Reset layout"
-                                Style="{StaticResource GlassButtonStyle}"
+                                Style="{DynamicResource GlassButtonStyle}"
                                 Command="{Binding Widgets.ResetLayoutCommand}"
                                 Margin="{DynamicResource MarginRight3}" />
                         <Button Content="Refresh backdrop"
-                                Style="{StaticResource GlassButtonStyle}"
+                                Style="{DynamicResource GlassButtonStyle}"
                                 Command="{Binding Widgets.RefreshBackdropCommand}" />
                     </StackPanel>
                 </StackPanel>

@@ -1,0 +1,7 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Storyboards cannot use DynamicResource on their timelines; ThemeManager
+         updates these values and reloads Styles.xaml when animation speed changes. -->
+    <Duration x:Key="HoverDuration">0:0:0.120</Duration>
+    <Duration x:Key="PanelDuration">0:0:0.220</Duration>
+</ResourceDictionary>

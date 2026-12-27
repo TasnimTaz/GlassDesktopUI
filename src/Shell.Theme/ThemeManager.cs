@@ -35,9 +35,13 @@ public sealed class ThemeManager
     private static readonly Rgb DarkTint = new(18, 22, 30);
     private static readonly Rgb LightTint = new(246, 248, 252);
 
+    private const string DurationsSource = "pack://application:,,,/Shell.Theme;component/Resources/Durations.xaml";
+    private const string StylesSource = "pack://application:,,,/Shell.Theme;component/Resources/Styles.xaml";
+
     private readonly ResourceDictionary _dark = LoadTokens("Tokens.Dark.xaml");
     private readonly ResourceDictionary _light = LoadTokens("Tokens.Light.xaml");
     private ResourceDictionary? _active;
+    private Duration? _lastHoverDuration;
 
     public ThemeMode Mode { get; private set; } = ThemeMode.Dark;
 
@@ -134,6 +138,51 @@ public sealed class ThemeManager
         DerivedTokens lightTokens = Derive(palette, ThemeMode.Light, settings.GlassOpacity, settings.BlurEnabled, accentOverride);
         SetTokens(_dark, darkTokens, ThemeMode.Dark, settings);
         SetTokens(_light, lightTokens, ThemeMode.Light, settings);
+        ApplyAnimationSpeed(merged, settings.AnimationSpeedMs);
+    }
+
+    private void ApplyAnimationSpeed(IList<ResourceDictionary> merged, int animationSpeedMs)
+    {
+        int hoverMs = Math.Clamp(animationSpeedMs, 40, 400);
+        int panelMs = Math.Clamp((int)Math.Round(hoverMs * 1.83), 60, 720);
+        var hoverDuration = new Duration(TimeSpan.FromMilliseconds(hoverMs));
+        var panelDuration = new Duration(TimeSpan.FromMilliseconds(panelMs));
+
+        int durationsIndex = FindDictionaryIndexBySource(merged, DurationsSource);
+        if (durationsIndex >= 0)
+        {
+            merged[durationsIndex]["HoverDuration"] = hoverDuration;
+            merged[durationsIndex]["PanelDuration"] = panelDuration;
+        }
+
+        // Storyboard timelines resolve their StaticResource Duration when Styles.xaml loads,
+        // so reload the styles dictionary when the configured animation speed changes.
+        if (_lastHoverDuration == hoverDuration)
+        {
+            return;
+        }
+
+        _lastHoverDuration = hoverDuration;
+        int stylesIndex = FindDictionaryIndexBySource(merged, StylesSource);
+        if (stylesIndex >= 0)
+        {
+            merged.RemoveAt(stylesIndex);
+            merged.Insert(Math.Min(stylesIndex, merged.Count),
+                new ResourceDictionary { Source = new Uri(StylesSource, UriKind.Absolute) });
+        }
+    }
+
+    private static int FindDictionaryIndexBySource(IList<ResourceDictionary> dictionaries, string source)
+    {
+        for (int i = 0; i < dictionaries.Count; i++)
+        {
+            if (string.Equals(dictionaries[i].Source?.ToString(), source, StringComparison.OrdinalIgnoreCase))
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     private static ResourceDictionary LoadTokens(string fileName)
@@ -169,11 +218,6 @@ public sealed class ThemeManager
         dictionary["Swatch4Brush"] = Brush(Swatch(tokens.Swatches, 3));
         dictionary["Swatch5Brush"] = Brush(Swatch(tokens.Swatches, 4));
         dictionary["CardShadowColor"] = mode == ThemeMode.Dark ? Colors.Black : Color.FromRgb(15, 23, 42);
-
-        int hoverMs = Math.Clamp(settings.AnimationSpeedMs, 40, 400);
-        int panelMs = Math.Clamp((int)Math.Round(hoverMs * 1.83), 60, 720);
-        dictionary["HoverDuration"] = new Duration(TimeSpan.FromMilliseconds(hoverMs));
-        dictionary["PanelDuration"] = new Duration(TimeSpan.FromMilliseconds(panelMs));
     }
 
     private static Rgb Swatch(IReadOnlyList<Rgb> swatches, int index)

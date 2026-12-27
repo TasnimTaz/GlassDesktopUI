@@ -27,6 +27,7 @@
     <ProjectReference Include="..\Shell.Core\Shell.Core.csproj" />
     <ProjectReference Include="..\Shell.Theme\Shell.Theme.csproj" />
     <ProjectReference Include="..\Shell.Widgets\Shell.Widgets.csproj" />
+    <ProjectReference Include="..\Shell.Monitor\Shell.Monitor.csproj" />
   </ItemGroup>
 
 </Project>

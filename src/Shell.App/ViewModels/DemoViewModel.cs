@@ -1,8 +1,11 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Shell.App.Views;
 using Shell.Core;
 using Shell.Core.Interfaces;
 using Shell.Core.Models;
+using Shell.Files.ViewModels;
+using Shell.Files.Views;
 using Shell.Monitor.ViewModels;
 using Shell.Monitor.Views;
 using Shell.Theme;
@@ -19,8 +22,12 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
     private readonly ISettingsStore _settingsStore;
     private readonly ThemeManager _theme;
     private readonly Func<DashboardWindow> _dashboardFactory;
+    private readonly Func<FileManagerWindow> _fileManagerFactory;
+    private readonly Func<SettingsWindow> _settingsFactory;
     private readonly AppSettings _settings;
     private DashboardWindow? _dashboardWindow;
+    private FileManagerWindow? _fileManagerWindow;
+    private SettingsWindow? _settingsWindow;
     private WallpaperPalette? _lastPalette;
     private CancellationTokenSource? _extractionCts;
     private bool _syncingSettings;
@@ -43,7 +50,9 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
         ISettingsStore settingsStore,
         ThemeManager theme,
         WidgetManagerViewModel widgets,
-        Func<DashboardWindow> dashboardFactory)
+        Func<DashboardWindow> dashboardFactory,
+        Func<FileManagerWindow> fileManagerFactory,
+        Func<SettingsWindow> settingsFactory)
     {
         _wallpaper = wallpaper;
         _palette = palette;
@@ -51,6 +60,8 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
         _theme = theme;
         Widgets = widgets;
         _dashboardFactory = dashboardFactory;
+        _fileManagerFactory = fileManagerFactory;
+        _settingsFactory = settingsFactory;
         _settings = settingsStore.Load();
 
         _isDarkTheme = _settings.Theme == ThemeMode.Dark;
@@ -76,6 +87,8 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
 
         _disposed = true;
         _dashboardWindow?.Close();
+        _fileManagerWindow?.Close();
+        _settingsWindow?.Close();
         _wallpaper.Changed -= OnWallpaperChanged;
         _settingsStore.SettingsChanged -= OnExternalSettingsChanged;
         CancelExtraction();
@@ -120,6 +133,52 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
             _dashboardWindow = null;
         };
         _dashboardWindow.Show();
+    }
+
+    [RelayCommand]
+    private void OpenFileManager()
+    {
+        if (_fileManagerWindow is { IsLoaded: true })
+        {
+            if (_fileManagerWindow.WindowState == System.Windows.WindowState.Minimized)
+            {
+                _fileManagerWindow.WindowState = System.Windows.WindowState.Normal;
+            }
+
+            _fileManagerWindow.Activate();
+            return;
+        }
+
+        _fileManagerWindow = _fileManagerFactory();
+        _fileManagerWindow.Closed += (_, _) =>
+        {
+            (_fileManagerWindow.DataContext as FileManagerViewModel)?.Dispose();
+            _fileManagerWindow = null;
+        };
+        _fileManagerWindow.Show();
+    }
+
+    [RelayCommand]
+    private void OpenSettings()
+    {
+        if (_settingsWindow is { IsLoaded: true })
+        {
+            if (_settingsWindow.WindowState == System.Windows.WindowState.Minimized)
+            {
+                _settingsWindow.WindowState = System.Windows.WindowState.Normal;
+            }
+
+            _settingsWindow.Activate();
+            return;
+        }
+
+        _settingsWindow = _settingsFactory();
+        _settingsWindow.Closed += (_, _) =>
+        {
+            (_settingsWindow.DataContext as SettingsViewModel)?.Dispose();
+            _settingsWindow = null;
+        };
+        _settingsWindow.Show();
     }
 
     partial void OnIsDarkThemeChanged(bool value)

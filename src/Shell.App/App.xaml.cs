@@ -1,11 +1,15 @@
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
+using Shell.App.Services;
 using Shell.App.ViewModels;
 using Shell.App.Views;
 using Shell.Core.Interfaces;
 using Shell.Core.Models;
 using Shell.Core.Services;
 using Shell.Core.Stores;
+using Shell.Files.Services;
+using Shell.Files.ViewModels;
+using Shell.Files.Views;
 using Shell.Monitor.Interfaces;
 using Shell.Monitor.Services;
 using Shell.Monitor.ViewModels;
@@ -39,10 +43,17 @@ public partial class App : Application
         collection.AddSingleton<ISystemMetricsService, SystemMetricsService>();
         collection.AddSingleton<IDashboardMetricsService, DashboardMetricsService>();
         collection.AddSingleton<IProcessMonitorService, ProcessMonitorService>();
+        collection.AddSingleton<StartupShortcutService>();
+        collection.AddSingleton<ShellIconService>();
+        collection.AddSingleton<FileBrowserService>();
         collection.AddSingleton<WallpaperBackdropService>();
         collection.AddSingleton<ThemeManager>();
         collection.AddTransient<DashboardViewModel>();
         collection.AddTransient<DashboardWindow>();
+        collection.AddTransient<FileManagerViewModel>();
+        collection.AddTransient<FileManagerWindow>();
+        collection.AddTransient<SettingsViewModel>();
+        collection.AddTransient<SettingsWindow>();
         collection.AddSingleton(new WidgetDescriptor("clock", "Clock", 260, 125, () => new ClockWidgetViewModel()));
         collection.AddSingleton(new WidgetDescriptor("calendar", "Calendar", 260, 260, () => new CalendarWidgetViewModel()));
         collection.AddSingleton(sp => new WidgetDescriptor("cpu-ram", "CPU / RAM", 260, 135,
@@ -52,6 +63,8 @@ public partial class App : Application
         collection.AddSingleton<WidgetHost>();
         collection.AddSingleton<WidgetManagerViewModel>();
         collection.AddSingleton<Func<DashboardWindow>>(sp => () => sp.GetRequiredService<DashboardWindow>());
+        collection.AddSingleton<Func<FileManagerWindow>>(sp => () => sp.GetRequiredService<FileManagerWindow>());
+        collection.AddSingleton<Func<SettingsWindow>>(sp => () => sp.GetRequiredService<SettingsWindow>());
         collection.AddSingleton<DemoViewModel>();
         collection.AddTransient<DemoWindow>();
 

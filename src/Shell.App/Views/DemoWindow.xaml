@@ -3,7 +3,7 @@
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:controls="clr-namespace:Shell.Theme.Controls;assembly=Shell.Theme"
                    xmlns:theme="clr-namespace:Shell.Theme.Windows;assembly=Shell.Theme"
-                   Title="Glass Desktop UI — Day 3"
+                   Title="Glass Desktop UI — Day 4"
                    Width="920" Height="740" MinWidth="680" MinHeight="480"
                    WindowStartupLocation="CenterScreen">
 
@@ -94,19 +94,28 @@
                                FontSize="16" FontWeight="SemiBold"
                                Margin="{DynamicResource MarginBottom3}" />
 
-                    <StackPanel Orientation="Horizontal" Margin="{DynamicResource MarginBottom4}">
+                    <WrapPanel Margin="{DynamicResource MarginBottom4}">
                         <Button Content="Pick wallpaper"
                                 Style="{StaticResource AccentButtonStyle}"
                                 Command="{Binding PickWallpaperCommand}"
-                                Margin="{DynamicResource MarginRight3}" />
+                                Margin="0,0,12,8" />
                         <Button Content="Refresh palette"
                                 Style="{StaticResource GlassButtonStyle}"
                                 Command="{Binding RefreshPaletteCommand}"
-                                Margin="{DynamicResource MarginRight3}" />
+                                Margin="0,0,12,8" />
                         <Button Content="System Dashboard"
                                 Style="{StaticResource GlassButtonStyle}"
-                                Command="{Binding OpenDashboardCommand}" />
-                    </StackPanel>
+                                Command="{Binding OpenDashboardCommand}"
+                                Margin="0,0,12,8" />
+                        <Button Content="File Manager"
+                                Style="{StaticResource GlassButtonStyle}"
+                                Command="{Binding OpenFileManagerCommand}"
+                                Margin="0,0,12,8" />
+                        <Button Content="Settings"
+                                Style="{StaticResource GlassButtonStyle}"
+                                Command="{Binding OpenSettingsCommand}"
+                                Margin="0,0,0,8" />
+                    </WrapPanel>
 
                     <controls:ToggleSwitch Content="Dark theme"
                                            IsChecked="{Binding IsDarkTheme}"

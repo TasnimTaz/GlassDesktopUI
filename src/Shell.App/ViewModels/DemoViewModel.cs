@@ -3,6 +3,8 @@ using CommunityToolkit.Mvvm.Input;
 using Shell.Core;
 using Shell.Core.Interfaces;
 using Shell.Core.Models;
+using Shell.Monitor.ViewModels;
+using Shell.Monitor.Views;
 using Shell.Theme;
 using Shell.Widgets.Host;
 
@@ -16,7 +18,9 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
     private readonly IPaletteService _palette;
     private readonly ISettingsStore _settingsStore;
     private readonly ThemeManager _theme;
+    private readonly Func<DashboardWindow> _dashboardFactory;
     private readonly AppSettings _settings;
+    private DashboardWindow? _dashboardWindow;
     private WallpaperPalette? _lastPalette;
     private CancellationTokenSource? _extractionCts;
     private bool _disposed;
@@ -37,13 +41,15 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
         IPaletteService palette,
         ISettingsStore settingsStore,
         ThemeManager theme,
-        WidgetManagerViewModel widgets)
+        WidgetManagerViewModel widgets,
+        Func<DashboardWindow> dashboardFactory)
     {
         _wallpaper = wallpaper;
         _palette = palette;
         _settingsStore = settingsStore;
         _theme = theme;
         Widgets = widgets;
+        _dashboardFactory = dashboardFactory;
         _settings = settingsStore.Load();
 
         _isDarkTheme = _settings.Theme == ThemeMode.Dark;
@@ -67,6 +73,7 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
         }
 
         _disposed = true;
+        _dashboardWindow?.Close();
         _wallpaper.Changed -= OnWallpaperChanged;
         CancelExtraction();
         _extractionCts?.Dispose();
@@ -87,6 +94,29 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
     private async Task RefreshPalette()
     {
         await RefreshPaletteAsync(_wallpaper.CurrentPath);
+    }
+
+    [RelayCommand]
+    private void OpenDashboard()
+    {
+        if (_dashboardWindow is { IsLoaded: true })
+        {
+            if (_dashboardWindow.WindowState == System.Windows.WindowState.Minimized)
+            {
+                _dashboardWindow.WindowState = System.Windows.WindowState.Normal;
+            }
+
+            _dashboardWindow.Activate();
+            return;
+        }
+
+        _dashboardWindow = _dashboardFactory();
+        _dashboardWindow.Closed += (_, _) =>
+        {
+            (_dashboardWindow.DataContext as DashboardViewModel)?.Dispose();
+            _dashboardWindow = null;
+        };
+        _dashboardWindow.Show();
     }
 
     partial void OnIsDarkThemeChanged(bool value)

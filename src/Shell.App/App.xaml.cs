@@ -6,6 +6,10 @@ using Shell.Core.Interfaces;
 using Shell.Core.Models;
 using Shell.Core.Services;
 using Shell.Core.Stores;
+using Shell.Monitor.Interfaces;
+using Shell.Monitor.Services;
+using Shell.Monitor.ViewModels;
+using Shell.Monitor.Views;
 using Shell.Theme;
 using Shell.Widgets.Host;
 using Shell.Widgets.Interfaces;
@@ -33,8 +37,12 @@ public partial class App : Application
         collection.AddSingleton<IWallpaperService, WallpaperService>();
         collection.AddSingleton<IPaletteService, PaletteService>();
         collection.AddSingleton<ISystemMetricsService, SystemMetricsService>();
+        collection.AddSingleton<IDashboardMetricsService, DashboardMetricsService>();
+        collection.AddSingleton<IProcessMonitorService, ProcessMonitorService>();
         collection.AddSingleton<WallpaperBackdropService>();
         collection.AddSingleton<ThemeManager>();
+        collection.AddTransient<DashboardViewModel>();
+        collection.AddTransient<DashboardWindow>();
         collection.AddSingleton(new WidgetDescriptor("clock", "Clock", 260, 125, () => new ClockWidgetViewModel()));
         collection.AddSingleton(new WidgetDescriptor("calendar", "Calendar", 260, 260, () => new CalendarWidgetViewModel()));
         collection.AddSingleton(sp => new WidgetDescriptor("cpu-ram", "CPU / RAM", 260, 135,
@@ -43,6 +51,7 @@ public partial class App : Application
         collection.AddSingleton(new WidgetDescriptor("app-launcher", "App Launcher", 260, 145, () => new AppLauncherWidgetViewModel()));
         collection.AddSingleton<WidgetHost>();
         collection.AddSingleton<WidgetManagerViewModel>();
+        collection.AddSingleton<Func<DashboardWindow>>(sp => () => sp.GetRequiredService<DashboardWindow>());
         collection.AddSingleton<DemoViewModel>();
         collection.AddTransient<DemoWindow>();
 
@@ -63,6 +72,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _services?.GetService<IDashboardMetricsService>()?.Dispose();
         _services?.GetService<WidgetManagerViewModel>()?.Dispose();
         _services?.GetService<WidgetHost>()?.Dispose();
         _services?.GetService<WallpaperBackdropService>()?.Dispose();

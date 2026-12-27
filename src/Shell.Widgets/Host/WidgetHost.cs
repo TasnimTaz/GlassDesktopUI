@@ -151,6 +151,17 @@ public sealed class WidgetHost : IDisposable
         SettingsChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    public void ImportSettings(WidgetSettings imported)
+    {
+        ArgumentNullException.ThrowIfNull(imported);
+        IReadOnlyList<MonitorInfoModel> monitors = MonitorService.GetMonitors();
+        _settings = WidgetLayoutImportExportService.Sanitize(imported, monitors);
+        EnsureDefaultLayoutsAndFlags();
+        _layoutStore.Save(_settings);
+        SyncWindows();
+        SettingsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     public async Task RefreshBackdropAsync()
     {
         _backdropService.Invalidate();

@@ -10,17 +10,33 @@ public sealed record MonitorInfoModel(
     Rect WorkAreaDip,
     double DpiScale);
 
+/// <summary>Raw monitor rectangles as reported by Win32 (physical pixels) plus the monitor's DPI scale.</summary>
+public sealed record RawMonitorInfo(
+    string DeviceName,
+    bool IsPrimary,
+    Rect MonitorPixels,
+    Rect WorkPixels,
+    double DpiScale);
+
 /// <summary>
 /// Enumerates connected monitors and converts their bounds and work areas into DIPs.
 /// </summary>
 public static class MonitorService
 {
+    private readonly record struct MonitorDipSize(
+        double Width,
+        double Height,
+        double WorkLeft,
+        double WorkTop,
+        double WorkWidth,
+        double WorkHeight);
+
     private const uint MonitorDefaultToPrimary = 1;
     private const int MdtEffectiveDpi = 0;
 
     public static IReadOnlyList<MonitorInfoModel> GetMonitors()
     {
-        var monitors = new List<MonitorInfoModel>();
+        var raw = new List<RawMonitorInfo>();
 
         EnumDisplayMonitors(
             IntPtr.Zero,
@@ -32,24 +48,107 @@ public static class MonitorService
                 if (GetMonitorInfoW(hMonitor, ref info))
                 {
                     double scale = GetDpiScale(hMonitor);
-                    Rect bounds = ToDipRect(info.Monitor, scale);
-                    Rect workArea = ToDipRect(info.Work, scale);
                     bool isPrimary = (info.Flags & MonitorDefaultToPrimary) != 0;
-                    monitors.Add(new MonitorInfoModel(info.DeviceName, isPrimary, bounds, workArea, scale));
+                    raw.Add(new RawMonitorInfo(
+                        info.DeviceName,
+                        isPrimary,
+                        ToRect(info.Monitor),
+                        ToRect(info.Work),
+                        scale));
                 }
 
                 return true;
             },
             IntPtr.Zero);
 
-        if (monitors.Count == 0)
+        if (raw.Count == 0)
         {
             Rect workArea = SystemParameters.WorkArea;
             var primaryBounds = new Rect(0, 0, SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight);
-            monitors.Add(new MonitorInfoModel(@"\\.\DISPLAY1", true, primaryBounds, workArea, 1.0));
+            return new[] { new MonitorInfoModel(@"\\.\DISPLAY1", true, primaryBounds, workArea, 1.0) };
         }
 
-        return monitors;
+        return ConvertRawMonitors(raw);
+    }
+
+    /// <summary>
+    /// Converts raw physical monitor rectangles into a single shared DIP coordinate space.
+    /// Each monitor's size is divided by its own DPI scale, but origins are derived by walking
+    /// physical adjacency so mixed-scale monitors neither overlap nor leave gaps.
+    /// </summary>
+    public static IReadOnlyList<MonitorInfoModel> ConvertRawMonitors(IReadOnlyList<RawMonitorInfo> raw)
+    {
+        if (raw.Count == 0)
+        {
+            return Array.Empty<MonitorInfoModel>();
+        }
+
+        var sizes = new MonitorDipSize[raw.Count];
+        for (int i = 0; i < raw.Count; i++)
+        {
+            double scale = Math.Max(0.01, raw[i].DpiScale);
+            RawMonitorInfo m = raw[i];
+            sizes[i] = new MonitorDipSize(
+                m.MonitorPixels.Width / scale,
+                m.MonitorPixels.Height / scale,
+                (m.WorkPixels.Left - m.MonitorPixels.Left) / scale,
+                (m.WorkPixels.Top - m.MonitorPixels.Top) / scale,
+                m.WorkPixels.Width / scale,
+                m.WorkPixels.Height / scale);
+        }
+
+        int primaryIndex = 0;
+        for (int i = 0; i < raw.Count; i++)
+        {
+            if (raw[i].IsPrimary) { primaryIndex = i; break; }
+        }
+
+        var origins = new Dictionary<int, Point> { [primaryIndex] = new Point(0, 0) };
+        for (int pass = 0; pass < raw.Count; pass++)
+        {
+            bool changed = false;
+            foreach (int placedIndex in origins.Keys.ToList())
+            {
+                for (int i = 0; i < raw.Count; i++)
+                {
+                    if (origins.ContainsKey(i))
+                    {
+                        continue;
+                    }
+
+                    if (TryPlaceAdjacent(raw[placedIndex], sizes[placedIndex], origins[placedIndex], raw[i], sizes[i], out Point placed))
+                    {
+                        origins[i] = placed;
+                        changed = true;
+                    }
+                }
+            }
+
+            if (!changed)
+            {
+                break;
+            }
+        }
+
+        double primaryScale = Math.Max(0.01, raw[primaryIndex].DpiScale);
+        MonitorInfoModel[] result = new MonitorInfoModel[raw.Count];
+        for (int i = 0; i < raw.Count; i++)
+        {
+            Point origin = origins.TryGetValue(i, out Point known)
+                ? known
+                : new Point(
+                    (raw[i].MonitorPixels.Left - raw[primaryIndex].MonitorPixels.Left) / primaryScale,
+                    (raw[i].MonitorPixels.Top - raw[primaryIndex].MonitorPixels.Top) / primaryScale);
+
+            result[i] = new MonitorInfoModel(
+                raw[i].DeviceName,
+                raw[i].IsPrimary,
+                new Rect(origin.X, origin.Y, sizes[i].Width, sizes[i].Height),
+                new Rect(origin.X + sizes[i].WorkLeft, origin.Y + sizes[i].WorkTop, sizes[i].WorkWidth, sizes[i].WorkHeight),
+                raw[i].DpiScale);
+        }
+
+        return result;
     }
 
     public static MonitorInfoModel ResolveMonitor(IReadOnlyList<MonitorInfoModel> monitors, string? deviceName)
@@ -99,13 +198,53 @@ public static class MonitorService
         return (clampedX, clampedY, clampedW, clampedH);
     }
 
-    private static Rect ToDipRect(NativeRect r, double scale)
+    private const double AlignmentTolerance = 2.0;
+
+    private static bool TryPlaceAdjacent(
+        RawMonitorInfo anchorRaw,
+        MonitorDipSize anchorDip,
+        Point anchorOrigin,
+        RawMonitorInfo targetRaw,
+        MonitorDipSize targetDip,
+        out Point placed)
     {
-        return new Rect(
-            r.Left / scale,
-            r.Top / scale,
-            (r.Right - r.Left) / scale,
-            (r.Bottom - r.Top) / scale);
+        Rect a = anchorRaw.MonitorPixels;
+        Rect b = targetRaw.MonitorPixels;
+        double anchorScale = Math.Max(0.01, anchorRaw.DpiScale);
+        bool verticalOverlap = Math.Min(a.Bottom, b.Bottom) - Math.Max(a.Top, b.Top) > AlignmentTolerance;
+        bool horizontalOverlap = Math.Min(a.Right, b.Right) - Math.Max(a.Left, b.Left) > AlignmentTolerance;
+
+        if (verticalOverlap && Math.Abs(b.Left - a.Right) <= AlignmentTolerance)
+        {
+            placed = new Point(anchorOrigin.X + anchorDip.Width, anchorOrigin.Y + (b.Top - a.Top) / anchorScale);
+            return true;
+        }
+
+        if (verticalOverlap && Math.Abs(a.Left - b.Right) <= AlignmentTolerance)
+        {
+            placed = new Point(anchorOrigin.X - targetDip.Width, anchorOrigin.Y + (b.Top - a.Top) / anchorScale);
+            return true;
+        }
+
+        if (horizontalOverlap && Math.Abs(b.Top - a.Bottom) <= AlignmentTolerance)
+        {
+            placed = new Point(anchorOrigin.X + (b.Left - a.Left) / anchorScale, anchorOrigin.Y + anchorDip.Height);
+            return true;
+        }
+
+        if (horizontalOverlap && Math.Abs(a.Top - b.Bottom) <= AlignmentTolerance)
+        {
+            placed = new Point(anchorOrigin.X + (b.Left - a.Left) / anchorScale, anchorOrigin.Y - targetDip.Height);
+            return true;
+        }
+
+        placed = default;
+        return false;
+    }
+
+    private static Rect ToRect(NativeRect r)
+    {
+        return new Rect(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top);
     }
 
     private static double GetDpiScale(IntPtr hMonitor)

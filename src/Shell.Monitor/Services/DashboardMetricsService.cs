@@ -17,7 +17,7 @@ public sealed class DashboardMetricsService : IDashboardMetricsService
     private PerformanceCounter? _diskTimeCounter;
     private PerformanceCounter? _diskReadCounter;
     private PerformanceCounter? _diskWriteCounter;
-    private List<PerformanceCounter> _gpuCounters = new();
+    private readonly Dictionary<string, PerformanceCounter> _gpuCounters = new(StringComparer.OrdinalIgnoreCase);
     private DateTimeOffset _lastGpuRefresh = DateTimeOffset.MinValue;
     private long _prevNetSent;
     private long _prevNetReceived;
@@ -179,7 +179,7 @@ public sealed class DashboardMetricsService : IDashboardMetricsService
         double sum = 0;
         bool needsRefresh = false;
 
-        foreach (PerformanceCounter counter in _gpuCounters)
+        foreach (PerformanceCounter counter in _gpuCounters.Values)
         {
             try
             {
@@ -206,27 +206,31 @@ public sealed class DashboardMetricsService : IDashboardMetricsService
     private void RefreshGpuCounters(DateTimeOffset now)
     {
         _lastGpuRefresh = now;
-        DisposeGpuCounters();
 
         try
         {
             if (!PerformanceCounterCategory.Exists("GPU Engine"))
             {
+                DisposeGpuCounters();
                 return;
             }
 
             var category = new PerformanceCounterCategory("GPU Engine");
-            string[] instances = category.GetInstanceNames();
-            foreach (string instance in instances)
-            {
-                if (!instance.EndsWith("engtype_3D", StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
+            var live = category.GetInstanceNames()
+                .Where(n => n.EndsWith("engtype_3D", StringComparison.OrdinalIgnoreCase))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-                var counter = new PerformanceCounter("GPU Engine", "Utilization Percentage", instance, readOnly: true);
+            foreach (string dead in _gpuCounters.Keys.Where(k => !live.Contains(k)).ToList())
+            {
+                _gpuCounters[dead].Dispose();
+                _gpuCounters.Remove(dead);
+            }
+
+            foreach (string name in live.Where(n => !_gpuCounters.ContainsKey(n)))
+            {
+                var counter = new PerformanceCounter("GPU Engine", "Utilization Percentage", name, readOnly: true);
                 _ = counter.NextValue();
-                _gpuCounters.Add(counter);
+                _gpuCounters[name] = counter;
             }
         }
         catch
@@ -237,7 +241,7 @@ public sealed class DashboardMetricsService : IDashboardMetricsService
 
     private void DisposeGpuCounters()
     {
-        foreach (PerformanceCounter counter in _gpuCounters)
+        foreach (PerformanceCounter counter in _gpuCounters.Values)
         {
             counter.Dispose();
         }

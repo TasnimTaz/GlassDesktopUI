@@ -126,21 +126,23 @@ public sealed partial class DashboardViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void EndSelectedTask()
     {
-        if (SelectedProcess is null)
+        ProcessRowViewModel? target = SelectedProcess;
+        if (target is null)
         {
             StatusMessage = "Select a process first.";
             return;
         }
 
-        bool confirmed = ConfirmEndTaskCallback?.Invoke(SelectedProcess) ?? false;
+        // Capture the row before showing the modal dialog: live sampling may clear SelectedProcess meanwhile.
+        bool confirmed = ConfirmEndTaskCallback?.Invoke(target) ?? false;
         if (!confirmed)
         {
-            StatusMessage = $"Cancelled ending {SelectedProcess.Name} (PID {SelectedProcess.Pid}).";
+            StatusMessage = $"Cancelled ending {target.Name} (PID {target.Pid}).";
             return;
         }
 
-        EndProcessResult result = _processService.TryEndProcess(SelectedProcess.Pid);
-        StatusMessage = result.Message;
+        EndProcessResult result = _processService.TryEndProcess(target.Pid);
+        StatusMessage = $"{target.Name} (PID {target.Pid}): {result.Message}";
     }
 
     public void Dispose()

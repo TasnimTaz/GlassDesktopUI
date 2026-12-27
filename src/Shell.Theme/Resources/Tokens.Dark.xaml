@@ -9,6 +9,9 @@
     <CornerRadius x:Key="RadiusButton">10</CornerRadius>
     <CornerRadius x:Key="RadiusTrack">3</CornerRadius>
 
+    <Duration x:Key="HoverDuration">0:0:0.120</Duration>
+    <Duration x:Key="PanelDuration">0:0:0.220</Duration>
+
     <sys:Double x:Key="Space1">4</sys:Double>
     <sys:Double x:Key="Space2">8</sys:Double>
     <sys:Double x:Key="Space3">12</sys:Double>

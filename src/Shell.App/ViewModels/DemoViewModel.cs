@@ -23,6 +23,7 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
     private DashboardWindow? _dashboardWindow;
     private WallpaperPalette? _lastPalette;
     private CancellationTokenSource? _extractionCts;
+    private bool _syncingSettings;
     private bool _disposed;
 
     [ObservableProperty] private bool _isDarkTheme;
@@ -62,6 +63,7 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
     public async Task InitializeAsync()
     {
         _wallpaper.Changed += OnWallpaperChanged;
+        _settingsStore.SettingsChanged += OnExternalSettingsChanged;
         await RefreshPaletteAsync(_wallpaper.CurrentPath);
     }
 
@@ -75,6 +77,7 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
         _disposed = true;
         _dashboardWindow?.Close();
         _wallpaper.Changed -= OnWallpaperChanged;
+        _settingsStore.SettingsChanged -= OnExternalSettingsChanged;
         CancelExtraction();
         _extractionCts?.Dispose();
         _extractionCts = null;
@@ -121,29 +124,86 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
 
     partial void OnIsDarkThemeChanged(bool value)
     {
+        if (_syncingSettings) return;
         _settings.Theme = value ? ThemeMode.Dark : ThemeMode.Light;
         SaveAndApply();
     }
 
     partial void OnBlurEnabledChanged(bool value)
     {
+        if (_syncingSettings) return;
         _settings.BlurEnabled = value;
         SaveAndApply();
     }
 
     partial void OnGlassOpacityChanged(double value)
     {
+        if (_syncingSettings) return;
         _settings.GlassOpacity = Math.Clamp(value, 0.55, 0.70);
         SaveAndApply();
     }
 
     private void SaveAndApply()
     {
-        _settingsStore.Save(_settings);
-        if (_lastPalette is not null)
+        _syncingSettings = true;
+        try
         {
-            _theme.Apply(_lastPalette, _settings);
+            _settingsStore.Save(_settings);
+            if (_lastPalette is not null)
+            {
+                _theme.Apply(_lastPalette, _settings);
+            }
         }
+        finally
+        {
+            _syncingSettings = false;
+        }
+    }
+
+    private void OnExternalSettingsChanged(object? sender, AppSettings updated)
+    {
+        if (_syncingSettings || _disposed)
+        {
+            return;
+        }
+
+        _syncingSettings = true;
+        try
+        {
+            _settings.Theme = updated.Theme;
+            _settings.BlurEnabled = updated.BlurEnabled;
+            _settings.GlassOpacity = Math.Clamp(updated.GlassOpacity, 0.55, 0.70);
+            _settings.AccentOverrideHex = updated.AccentOverrideHex;
+            _settings.AnimationSpeedMs = updated.AnimationSpeedMs;
+            _settings.StartWithWindows = updated.StartWithWindows;
+
+            IsDarkTheme = _settings.Theme == ThemeMode.Dark;
+            BlurEnabled = _settings.BlurEnabled;
+            GlassOpacity = _settings.GlassOpacity;
+
+            if (_lastPalette is not null)
+            {
+                _theme.Apply(_lastPalette, _settings);
+                UpdateAccentTelemetry(_lastPalette);
+            }
+        }
+        finally
+        {
+            _syncingSettings = false;
+        }
+    }
+
+    private void UpdateAccentTelemetry(WallpaperPalette palette)
+    {
+        Rgb? accentOverride = string.IsNullOrWhiteSpace(_settings.AccentOverrideHex)
+            ? null
+            : Rgb.FromHex(_settings.AccentOverrideHex);
+        DerivedTokens tokens = ThemeManager.Derive(
+            palette, _settings.Theme, _settings.GlassOpacity, _settings.BlurEnabled, accentOverride);
+
+        AccentHex = tokens.Accent.ToHex();
+        AccentTextHex = tokens.AccentText.ToHex();
+        ContrastRatio = $"{ColorMath.ContrastRatio(tokens.AccentText, tokens.Accent):0.00}:1";
     }
 
     private async void OnWallpaperChanged(object? sender, WallpaperChangedEventArgs e)

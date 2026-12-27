@@ -7,4 +7,6 @@ public sealed class AppSettings
     public bool BlurEnabled { get; set; } = true;
     public double GlassOpacity { get; set; } = 0.62;
     public string? AccentOverrideHex { get; set; }
+    public int AnimationSpeedMs { get; set; } = 120;
+    public bool StartWithWindows { get; set; }
 }

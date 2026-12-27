@@ -20,8 +20,13 @@ public sealed class SettingsStoreTests
                 ManualWallpaperPath = @"C:\Images\wallpaper.png",
                 BlurEnabled = false,
                 GlassOpacity = 0.68,
-                AccentOverrideHex = "#FF8800"
+                AccentOverrideHex = "#FF8800",
+                AnimationSpeedMs = 180,
+                StartWithWindows = true
             };
+
+            AppSettings? notified = null;
+            store.SettingsChanged += (_, s) => notified = s;
             store.Save(settings);
 
             AppSettings loaded = store.Load();
@@ -30,6 +35,9 @@ public sealed class SettingsStoreTests
             Assert.False(loaded.BlurEnabled);
             Assert.Equal(0.68, loaded.GlassOpacity);
             Assert.Equal("#FF8800", loaded.AccentOverrideHex);
+            Assert.Equal(180, loaded.AnimationSpeedMs);
+            Assert.True(loaded.StartWithWindows);
+            Assert.Same(settings, notified);
         }
         finally
         {

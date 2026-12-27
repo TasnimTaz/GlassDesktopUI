@@ -22,6 +22,8 @@ public sealed class JsonSettingsStore : ISettingsStore
 
     public string SettingsPath { get; }
 
+    public event EventHandler<AppSettings>? SettingsChanged;
+
     public AppSettings Load()
     {
         try
@@ -53,5 +55,6 @@ public sealed class JsonSettingsStore : ISettingsStore
         string tempPath = SettingsPath + ".tmp";
         File.WriteAllText(tempPath, json);
         File.Move(tempPath, SettingsPath, overwrite: true);
+        SettingsChanged?.Invoke(this, settings);
     }
 }

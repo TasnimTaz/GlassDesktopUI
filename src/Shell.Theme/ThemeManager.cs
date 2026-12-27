@@ -169,6 +169,11 @@ public sealed class ThemeManager
         dictionary["Swatch4Brush"] = Brush(Swatch(tokens.Swatches, 3));
         dictionary["Swatch5Brush"] = Brush(Swatch(tokens.Swatches, 4));
         dictionary["CardShadowColor"] = mode == ThemeMode.Dark ? Colors.Black : Color.FromRgb(15, 23, 42);
+
+        int hoverMs = Math.Clamp(settings.AnimationSpeedMs, 40, 400);
+        int panelMs = Math.Clamp((int)Math.Round(hoverMs * 1.83), 60, 720);
+        dictionary["HoverDuration"] = new Duration(TimeSpan.FromMilliseconds(hoverMs));
+        dictionary["PanelDuration"] = new Duration(TimeSpan.FromMilliseconds(panelMs));
     }
 
     private static Rgb Swatch(IReadOnlyList<Rgb> swatches, int index)

@@ -3,12 +3,19 @@
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:controls="clr-namespace:Shell.Theme.Controls;assembly=Shell.Theme"
                    xmlns:theme="clr-namespace:Shell.Theme.Windows;assembly=Shell.Theme"
-                   Title="Glass Desktop UI — v0.1"
-                   Width="920" Height="740" MinWidth="680" MinHeight="480"
+                   Title="Glass Desktop UI — v0.1.2"
+                   Width="900" Height="700" MinWidth="680" MinHeight="500"
                    WindowStartupLocation="CenterScreen">
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="DemoBoolToVis" />
+        <Style x:Key="HomeTileStyle" TargetType="Button" BasedOn="{StaticResource GlassButtonStyle}">
+            <Setter Property="MinHeight" Value="104" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="18,14" />
+            <Setter Property="FontFamily" Value="{DynamicResource FontFamilyApp}" />
+        </Style>
     </Window.Resources>
 
     <Window.InputBindings>
@@ -18,11 +25,11 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="{DynamicResource Margin6}">
 
-            <TextBlock Text="Glass Desktop UI"
+            <TextBlock Text="Welcome to Glass Desktop UI"
                        FontFamily="{DynamicResource FontFamilyApp}"
                        Foreground="{DynamicResource TextPrimaryBrush}"
-                       FontSize="28" FontWeight="SemiBold" />
-            <TextBlock Text="Wallpaper-driven glassmorphism · v0.1"
+                       FontSize="26" FontWeight="SemiBold" />
+            <TextBlock Text="v0.1.2  ·  Pick where to go, or personalize your glass desktop below."
                        FontFamily="{DynamicResource FontFamilyApp}"
                        Foreground="{DynamicResource TextSecondaryBrush}"
                        FontSize="13"
@@ -50,162 +57,164 @@
                 </Grid>
             </controls:Card>
 
+            <TextBlock Text="Quick access"
+                       FontFamily="{DynamicResource FontFamilyApp}"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       FontSize="16" FontWeight="SemiBold"
+                       Margin="{DynamicResource MarginBottom3}" />
+
+            <UniformGrid Columns="2" Margin="{DynamicResource MarginBottom4}">
+                <Button Style="{StaticResource HomeTileStyle}"
+                        Command="{Binding OpenFileManagerCommand}"
+                        Margin="0,0,8,8"
+                        ToolTip="Open the File Manager">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="F"
+                                   FontSize="28" FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,16,0" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Files" FontSize="18" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="Browse and manage your files" FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="→" FontSize="20"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+
+                <Button Style="{StaticResource HomeTileStyle}"
+                        Command="{Binding OpenDashboardCommand}"
+                        Margin="8,0,0,8"
+                        ToolTip="Open the System Dashboard">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="M"
+                                   FontSize="28" FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,16,0" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Monitor" FontSize="18" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="CPU, RAM, GPU and processes" FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="→" FontSize="20"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+
+                <Button Style="{StaticResource HomeTileStyle}"
+                        Command="{Binding OpenSettingsCommand}"
+                        Margin="0,8,8,0"
+                        ToolTip="Open Settings">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="S"
+                                   FontSize="28" FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,16,0" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Settings" FontSize="18" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="Appearance, widgets and startup" FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="→" FontSize="20"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+
+                <Button Style="{StaticResource HomeTileStyle}"
+                        Command="{Binding Widgets.ToggleEditModeCommand}"
+                        Margin="8,8,0,0"
+                        ToolTip="Toggle widget drag and resize mode">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="W"
+                                   FontSize="28" FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,16,0" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Widgets" FontSize="18" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="Arrange and resize desktop widgets" FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="→" FontSize="20"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+            </UniformGrid>
+
             <controls:Card Margin="{DynamicResource MarginBottom4}">
                 <StackPanel>
-                    <TextBlock Text="Extracted palette (k-means, k = 5)"
-                               FontFamily="{DynamicResource FontFamilyApp}"
-                               Foreground="{DynamicResource TextPrimaryBrush}"
-                               FontSize="16" FontWeight="SemiBold"
-                               Margin="{DynamicResource MarginBottom3}" />
-
-                    <ItemsControl ItemsSource="{Binding Swatches}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Columns="5" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Margin="{DynamicResource MarginRight2}">
-                                    <Border Height="72"
-                                            CornerRadius="{DynamicResource RadiusButton}"
-                                            BorderBrush="{DynamicResource GlassBorderBrush}"
-                                            BorderThickness="1"
-                                            Background="{Binding Hex, Converter={StaticResource HexToBrushConverter}}" />
-                                    <TextBlock Text="{Binding Hex}"
-                                               FontFamily="{DynamicResource FontFamilyApp}"
-                                               Foreground="{DynamicResource TextSecondaryBrush}"
-                                               FontSize="12"
-                                               HorizontalAlignment="Center"
-                                               Margin="{DynamicResource MarginTop2}" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <StackPanel Orientation="Horizontal" Margin="{DynamicResource MarginTop3}">
-                        <TextBlock Text="Accent: "
-                                   FontFamily="{DynamicResource FontFamilyApp}"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   FontSize="13" />
-                        <TextBlock Text="{Binding AccentHex}"
-                                   FontFamily="{DynamicResource FontFamilyApp}"
-                                   Foreground="{DynamicResource TextPrimaryBrush}"
-                                   FontSize="13" FontWeight="SemiBold" />
-                        <TextBlock Text="   ·   Text on accent: "
-                                   FontFamily="{DynamicResource FontFamilyApp}"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   FontSize="13" />
-                        <TextBlock Text="{Binding AccentTextHex}"
-                                   FontFamily="{DynamicResource FontFamilyApp}"
-                                   Foreground="{DynamicResource TextPrimaryBrush}"
-                                   FontSize="13" FontWeight="SemiBold" />
-                        <TextBlock Text="   ·   Contrast: "
-                                   FontFamily="{DynamicResource FontFamilyApp}"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   FontSize="13" />
-                        <TextBlock Text="{Binding ContrastRatio}"
-                                   FontFamily="{DynamicResource FontFamilyApp}"
-                                   Foreground="{DynamicResource TextPrimaryBrush}"
-                                   FontSize="13" FontWeight="SemiBold" />
-                    </StackPanel>
-                </StackPanel>
-            </controls:Card>
-
-            <controls:Card Margin="{DynamicResource MarginBottom4}">
-                <StackPanel>
-                    <TextBlock Text="Controls"
-                               FontFamily="{DynamicResource FontFamilyApp}"
-                               Foreground="{DynamicResource TextPrimaryBrush}"
-                               FontSize="16" FontWeight="SemiBold"
-                               Margin="{DynamicResource MarginBottom3}" />
-
-                    <WrapPanel Margin="{DynamicResource MarginBottom4}">
-                        <Button Content="Pick wallpaper"
-                                Style="{DynamicResource AccentButtonStyle}"
-                                Command="{Binding PickWallpaperCommand}"
-                                Margin="0,0,12,8" />
-                        <Button Content="Refresh palette"
-                                Style="{DynamicResource GlassButtonStyle}"
-                                Command="{Binding RefreshPaletteCommand}"
-                                Margin="0,0,12,8" />
-                        <Button Content="System Dashboard"
-                                Style="{DynamicResource GlassButtonStyle}"
-                                Command="{Binding OpenDashboardCommand}"
-                                Margin="0,0,12,8" />
-                        <Button Content="File Manager"
-                                Style="{DynamicResource GlassButtonStyle}"
-                                Command="{Binding OpenFileManagerCommand}"
-                                Margin="0,0,12,8" />
-                        <Button Content="Settings"
-                                Style="{DynamicResource GlassButtonStyle}"
-                                Command="{Binding OpenSettingsCommand}"
-                                Margin="0,0,0,8" />
-                    </WrapPanel>
-
-                    <controls:ToggleSwitch Content="Dark theme"
-                                           IsChecked="{Binding IsDarkTheme}"
-                                           Margin="{DynamicResource MarginBottom3}" />
-
-                    <controls:ToggleSwitch Content="Acrylic / blur"
-                                           IsChecked="{Binding BlurEnabled}"
-                                           Margin="{DynamicResource MarginBottom4}" />
-
-                    <TextBlock Text="Glass opacity"
-                               FontFamily="{DynamicResource FontFamilyApp}"
-                               Foreground="{DynamicResource TextSecondaryBrush}"
-                               FontSize="13"
-                               Margin="{DynamicResource MarginBottom2}" />
-                    <Slider Minimum="0.55" Maximum="0.70"
-                            Value="{Binding GlassOpacity}"
-                            Margin="{DynamicResource MarginBottom4}" />
-                </StackPanel>
-            </controls:Card>
-
-            <controls:Card Margin="{DynamicResource MarginBottom4}">
-                <StackPanel>
-                    <TextBlock Text="Widgets"
+                    <TextBlock Text="Wallpaper &amp; theme"
                                FontFamily="{DynamicResource FontFamilyApp}"
                                Foreground="{DynamicResource TextPrimaryBrush}"
                                FontSize="16" FontWeight="SemiBold"
                                Margin="{DynamicResource MarginBottom3}" />
 
                     <WrapPanel Margin="{DynamicResource MarginBottom3}">
-                        <controls:ToggleSwitch Content="Lock widgets"
-                                               IsChecked="{Binding Widgets.IsLocked}"
-                                               Margin="{DynamicResource MarginRight3}" />
-                        <controls:ToggleSwitch Content="Edit mode (Esc to exit)"
-                                               IsChecked="{Binding Widgets.IsEditMode}"
-                                               Margin="{DynamicResource MarginRight3}" />
-                        <controls:ToggleSwitch Content="{Binding Widgets.GridLabel}"
-                                               IsChecked="{Binding Widgets.IsGrid16}" />
+                        <Button Content="Pick wallpaper"
+                                Style="{DynamicResource AccentButtonStyle}"
+                                Command="{Binding PickWallpaperCommand}"
+                                Margin="0,0,10,8"
+                                ToolTip="Choose a picture for your desktop theme" />
+                        <Button Content="Refresh theme"
+                                Style="{DynamicResource GlassButtonStyle}"
+                                Command="{Binding RefreshPaletteCommand}"
+                                Margin="0,0,10,8"
+                                ToolTip="Re-read the current wallpaper colors" />
+                        <Button Content="{Binding ToggleWidgetsLabel}"
+                                Command="{Binding ToggleWidgetsCommand}"
+                                Style="{DynamicResource GlassButtonStyle}"
+                                Margin="0,0,0,8"
+                                ToolTip="Hide or show all desktop widgets" />
                     </WrapPanel>
 
-                    <ItemsControl ItemsSource="{Binding Widgets.Items}"
-                                  Margin="{DynamicResource MarginBottom3}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <controls:ToggleSwitch Content="{Binding Title}"
-                                                       IsChecked="{Binding IsEnabled}"
-                                                       Margin="{DynamicResource MarginRight3}" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <WrapPanel Margin="{DynamicResource MarginBottom3}">
+                        <controls:ToggleSwitch Content="Dark theme"
+                                               IsChecked="{Binding IsDarkTheme}"
+                                               Margin="{DynamicResource MarginRight4}" />
+                        <controls:ToggleSwitch Content="Acrylic / blur"
+                                               IsChecked="{Binding BlurEnabled}" />
+                    </WrapPanel>
 
-                    <StackPanel Orientation="Horizontal">
-                        <Button Content="Reset layout"
-                                Style="{DynamicResource GlassButtonStyle}"
-                                Command="{Binding Widgets.ResetLayoutCommand}"
-                                Margin="{DynamicResource MarginRight3}" />
-                        <Button Content="Refresh backdrop"
-                                Style="{DynamicResource GlassButtonStyle}"
-                                Command="{Binding Widgets.RefreshBackdropCommand}" />
-                    </StackPanel>
+                    <Grid Margin="{DynamicResource MarginBottom2}">
+                        <TextBlock Text="Glass opacity" FontFamily="{DynamicResource FontFamilyApp}"
+                                   FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding OpacityLabel}" HorizontalAlignment="Right"
+                                   FontFamily="{DynamicResource FontFamilyApp}" FontSize="13"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                    </Grid>
+                    <Slider Minimum="0.55" Maximum="0.70" Value="{Binding GlassOpacity}" />
                 </StackPanel>
             </controls:Card>
 
@@ -214,7 +223,7 @@
                     <TextBlock Text="Current wallpaper"
                                FontFamily="{DynamicResource FontFamilyApp}"
                                Foreground="{DynamicResource TextPrimaryBrush}"
-                               FontSize="16" FontWeight="SemiBold"
+                               FontSize="14" FontWeight="SemiBold"
                                Margin="{DynamicResource MarginBottom2}" />
                     <TextBlock Text="{Binding WallpaperPath}"
                                FontFamily="{DynamicResource FontFamilyApp}"

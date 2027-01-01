@@ -2,7 +2,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Diagnostics;
 using Shell.App.Views;
-using Shell.Core;
 using Shell.Core.Interfaces;
 using Shell.Core.Models;
 using Shell.Core.Services;
@@ -42,13 +41,8 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
     [ObservableProperty] private double _glassOpacity;
     [ObservableProperty] private string _wallpaperPath = "Detecting wallpaper...";
     [ObservableProperty] private string _statusMessage = "Ready";
-    [ObservableProperty] private string _accentHex = "—";
-    [ObservableProperty] private string _accentTextHex = "—";
-    [ObservableProperty] private string _contrastRatio = "—";
-    [ObservableProperty] private bool _isFallback;
     [ObservableProperty] private bool _hasPendingCrashNotice;
     [ObservableProperty] private string _crashNoticeText = string.Empty;
-    [ObservableProperty] private ObservableCollection<SwatchItem> _swatches = new();
 
     public DemoViewModel(
         IWallpaperService wallpaper,
@@ -91,6 +85,8 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
     public bool AreWidgetsVisible => _widgetHost.AreWidgetsVisible;
 
     public string ToggleWidgetsLabel => AreWidgetsVisible ? "Hide Widgets" : "Show Widgets";
+
+    public string OpacityLabel => $"{GlassOpacity:0%}";
 
     [RelayCommand]
     public void ToggleWidgets()
@@ -248,6 +244,7 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
 
     partial void OnGlassOpacityChanged(double value)
     {
+        OnPropertyChanged(nameof(OpacityLabel));
         if (_syncingSettings) return;
         _settings.GlassOpacity = Math.Clamp(value, 0.55, 0.70);
         SaveAndApply();
@@ -295,26 +292,12 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
             if (_lastPalette is not null)
             {
                 _theme.Apply(_lastPalette, _settings);
-                UpdateAccentTelemetry(_lastPalette);
             }
         }
         finally
         {
             _syncingSettings = false;
         }
-    }
-
-    private void UpdateAccentTelemetry(WallpaperPalette palette)
-    {
-        Rgb? accentOverride = string.IsNullOrWhiteSpace(_settings.AccentOverrideHex)
-            ? null
-            : Rgb.FromHex(_settings.AccentOverrideHex);
-        DerivedTokens tokens = ThemeManager.Derive(
-            palette, _settings.Theme, _settings.GlassOpacity, _settings.BlurEnabled, accentOverride);
-
-        AccentHex = tokens.Accent.ToHex();
-        AccentTextHex = tokens.AccentText.ToHex();
-        ContrastRatio = $"{ColorMath.ContrastRatio(tokens.AccentText, tokens.Accent):0.00}:1";
     }
 
     private async void OnWallpaperChanged(object? sender, WallpaperChangedEventArgs e)
@@ -361,19 +344,6 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
         _lastPalette = palette;
         _theme.Apply(palette, _settings);
 
-        Swatches = new ObservableCollection<SwatchItem>(
-            palette.Colors.Select(c => new SwatchItem(c.ToHex())));
-
-        Rgb? accentOverride = string.IsNullOrWhiteSpace(_settings.AccentOverrideHex)
-            ? null
-            : Rgb.FromHex(_settings.AccentOverrideHex);
-        DerivedTokens tokens = ThemeManager.Derive(
-            palette, _settings.Theme, _settings.GlassOpacity, _settings.BlurEnabled, accentOverride);
-
-        AccentHex = tokens.Accent.ToHex();
-        AccentTextHex = tokens.AccentText.ToHex();
-        ContrastRatio = $"{ColorMath.ContrastRatio(tokens.AccentText, tokens.Accent):0.00}:1";
-        IsFallback = palette.IsFallback;
         StatusMessage = palette.IsFallback
             ? "Wallpaper image could not be read; using fallback palette."
             : _wallpaper.IsManual

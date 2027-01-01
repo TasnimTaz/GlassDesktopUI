@@ -126,4 +126,16 @@ public sealed class SettingsAndImportTests : IDisposable
 
         Assert.True(activated.Wait(TimeSpan.FromSeconds(3)));
     }
+
+    [Fact]
+    public void WelcomeService_ShowsOnlyUntilCompleted()
+    {
+        string flag = Path.Combine(_tempDir, "welcome-completed.txt");
+        var service = new WelcomeService(flag);
+
+        Assert.True(service.ShouldShow());
+        service.MarkCompleted();
+        Assert.True(File.Exists(flag));
+        Assert.False(service.ShouldShow());
+    }
 }

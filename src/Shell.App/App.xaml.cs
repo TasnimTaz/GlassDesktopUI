@@ -76,6 +76,7 @@ public partial class App : System.Windows.Application
         collection.AddSingleton<IProcessMonitorService, ProcessMonitorService>();
         collection.AddSingleton<StartupShortcutService>();
         collection.AddSingleton<TrayNoticeService>();
+        collection.AddSingleton<WelcomeService>();
         collection.AddSingleton<ShellIconService>();
         collection.AddSingleton<FileBrowserService>();
         collection.AddSingleton<WallpaperBackdropService>();
@@ -99,6 +100,8 @@ public partial class App : System.Windows.Application
         collection.AddSingleton<Func<SettingsWindow>>(sp => () => sp.GetRequiredService<SettingsWindow>());
         collection.AddSingleton<DemoViewModel>();
         collection.AddTransient<DemoWindow>();
+        collection.AddTransient<WelcomeViewModel>();
+        collection.AddTransient<WelcomeWindow>();
 
         _services = collection.BuildServiceProvider();
 
@@ -151,6 +154,14 @@ public partial class App : System.Windows.Application
                 window.AllowClose = true;
                 Shutdown();
             });
+
+        WelcomeService welcomeService = _services.GetRequiredService<WelcomeService>();
+        if (welcomeService.ShouldShow())
+        {
+            WelcomeWindow welcome = _services.GetRequiredService<WelcomeWindow>();
+            welcome.Owner = window;
+            welcome.ShowDialog();
+        }
 
         string? pendingCrash = _crashLogger.GetLatestPendingCrashLog();
         if (!string.IsNullOrWhiteSpace(pendingCrash))

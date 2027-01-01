@@ -66,6 +66,8 @@ public sealed partial class DashboardViewModel : ObservableObject, IDisposable
 
     public Func<ProcessRowViewModel, bool>? ConfirmEndTaskCallback { get; set; }
 
+    public bool IsProcessListEmpty => Processes.Count == 0;
+
     public void StartSampling()
     {
         if (_disposed)
@@ -249,6 +251,7 @@ public sealed partial class DashboardViewModel : ObservableObject, IDisposable
             int? selectedPid = SelectedProcess?.Pid;
             Processes = new ObservableCollection<ProcessRowViewModel>(viewRows);
             ProcessCountText = $"{viewRows.Count} processes";
+            OnPropertyChanged(nameof(IsProcessListEmpty));
             if (selectedPid is int pid)
             {
                 SelectedProcess = Processes.FirstOrDefault(p => p.Pid == pid);

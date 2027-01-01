@@ -6,6 +6,7 @@
 [Aa]rtifacts/
 [Pp]ublish/
 [Tt]estResults/
+dist/
 *.user
 *.suo
 *.userosscache

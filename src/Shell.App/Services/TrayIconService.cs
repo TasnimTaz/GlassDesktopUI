@@ -17,6 +17,8 @@ public sealed class TrayIconService : IDisposable
         Action onOpenFiles,
         Action onOpenDashboard,
         Action onOpenSettings,
+        Action onToggleDock,
+        Action onToggleWidgets,
         Action onToggleEditMode,
         Action onExit)
     {
@@ -26,6 +28,8 @@ public sealed class TrayIconService : IDisposable
         _menu.Items.Add("System Dashboard", null, (_, _) => onOpenDashboard());
         _menu.Items.Add("Settings", null, (_, _) => onOpenSettings());
         _menu.Items.Add(new WinForms.ToolStripSeparator());
+        _menu.Items.Add("Show / Hide Dock", null, (_, _) => onToggleDock());
+        _menu.Items.Add("Show / Hide Widgets", null, (_, _) => onToggleWidgets());
         _menu.Items.Add("Toggle Widget Edit Mode", null, (_, _) => onToggleEditMode());
         _menu.Items.Add(new WinForms.ToolStripSeparator());
         _menu.Items.Add("Exit", null, (_, _) => onExit());

@@ -85,7 +85,8 @@ public partial class App : System.Windows.Application
 
         DemoViewModel viewModel = _services.GetRequiredService<DemoViewModel>();
         _ = viewModel.InitializeAsync();
-        _ = _services.GetRequiredService<WidgetHost>().InitializeAsync();
+        WidgetHost widgetHost = _services.GetRequiredService<WidgetHost>();
+        _ = widgetHost.InitializeAsync();
 
         var window = _services.GetRequiredService<DemoWindow>();
         MainWindow = window;
@@ -110,8 +111,24 @@ public partial class App : System.Windows.Application
             onOpenFiles: () => viewModel.OpenFileManagerCommand.Execute(null),
             onOpenDashboard: () => viewModel.OpenDashboardCommand.Execute(null),
             onOpenSettings: () => viewModel.OpenSettingsCommand.Execute(null),
+            onToggleDock: () =>
+            {
+                if (_dockWindow.IsVisible)
+                {
+                    _dockWindow.Hide();
+                }
+                else
+                {
+                    _dockWindow.Show();
+                }
+            },
+            onToggleWidgets: () => widgetHost.SetAllWidgetsVisible(!widgetHost.AreWidgetsVisible),
             onToggleEditMode: () => viewModel.Widgets.IsEditMode = !viewModel.Widgets.IsEditMode,
-            onExit: Shutdown);
+            onExit: () =>
+            {
+                window.AllowClose = true;
+                Shutdown();
+            });
     }
 
     protected override void OnExit(ExitEventArgs e)

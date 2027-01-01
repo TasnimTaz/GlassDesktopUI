@@ -234,6 +234,15 @@
                                FontFamily="{DynamicResource FontFamilyApp}" FontSize="14"
                                Foreground="{DynamicResource TextSecondaryBrush}"
                                IsHitTestVisible="False" />
+
+                    <TextBlock Grid.Row="1"
+                               Text="{Binding ErrorMessage}"
+                               Visibility="{Binding HasError, Converter={StaticResource FilesBoolToVis}}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               FontFamily="{DynamicResource FontFamilyApp}" FontSize="14"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               TextWrapping="Wrap"
+                               IsHitTestVisible="False" />
                 </Grid>
             </controls:Card>
         </Grid>

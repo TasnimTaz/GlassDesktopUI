@@ -4,6 +4,8 @@ A standalone Windows 11 (22H2+) glassmorphism desktop companion built with **C#*
 
 No admin privileges, no system file patching, no background Windows services, and no registry writes.
 
+![Glass Desktop UI v0.1](docs/screenshot.png)
+
 ## Features (v0.1)
 
 - **Wallpaper-Driven Glass Theme (`Shell.Theme`, `Shell.Core`)**

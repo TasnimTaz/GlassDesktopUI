@@ -7,6 +7,9 @@
                    Width="1040" Height="760"
                    MinWidth="760" MinHeight="560"
                    WindowStartupLocation="CenterScreen">
+    <theme:GlassWindow.Resources>
+        <BooleanToVisibilityConverter x:Key="DashBoolToVis" />
+    </theme:GlassWindow.Resources>
 
     <Grid Margin="{DynamicResource Margin6}">
         <Grid.RowDefinitions>
@@ -260,6 +263,14 @@
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
+
+                <TextBlock Grid.Row="1"
+                           Text="No matching processes (or sampling...)"
+                           Visibility="{Binding IsProcessListEmpty, Converter={StaticResource DashBoolToVis}}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontFamily="{DynamicResource FontFamilyApp}" FontSize="14"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           IsHitTestVisible="False" />
             </Grid>
         </controls:Card>
     </Grid>

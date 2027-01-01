@@ -58,4 +58,31 @@ public sealed class ReadabilityAndCrashLogTests : IDisposable
         Assert.Contains("InvalidOperationException", content);
         Assert.Contains("Boom!", content);
     }
+
+    [Fact]
+    public void CrashLogger_PendingNoticeAndAcknowledge_WorksAcrossLaunches()
+    {
+        var logger = new CrashLogger(_tempDir);
+        Assert.Null(logger.GetLatestPendingCrashLog());
+
+        string? logPath = logger.WriteCrashLog("Startup", new Exception("Fatal"));
+        Assert.Equal(logPath, logger.GetLatestPendingCrashLog());
+
+        logger.AcknowledgePendingCrashLogs();
+        Assert.Null(logger.GetLatestPendingCrashLog());
+    }
+
+    [Fact]
+    public void CrashLogger_PrunesOldLogsBeyondRetentionCap()
+    {
+        var logger = new CrashLogger(_tempDir);
+        for (int i = 0; i < CrashLogger.MaxRetainedFiles + 3; i++)
+        {
+            logger.WriteCrashLog($"Test{i}", new Exception($"Err {i}"));
+            Thread.Sleep(5);
+        }
+
+        int count = Directory.GetFiles(_tempDir, "crash-*.log").Length;
+        Assert.True(count <= CrashLogger.MaxRetainedFiles);
+    }
 }

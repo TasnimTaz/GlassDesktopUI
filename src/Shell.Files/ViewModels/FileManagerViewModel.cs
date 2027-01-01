@@ -24,6 +24,7 @@ public sealed partial class FileManagerViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _currentPath = string.Empty;
     [ObservableProperty] private string _searchQuery = string.Empty;
     [ObservableProperty] private bool _isLoading;
+    [ObservableProperty] private string _errorMessage = string.Empty;
     [ObservableProperty] private string _statusMessage = "Ready";
     [ObservableProperty] private FileEntry? _selectedEntry;
     [ObservableProperty] private ObservableCollection<QuickAccessItem> _quickAccess = new();
@@ -53,7 +54,8 @@ public sealed partial class FileManagerViewModel : ObservableObject, IDisposable
     public bool CanGoForward => _forwardStack.Count > 0;
     public bool CanGoUp => !string.IsNullOrEmpty(Path.GetDirectoryName(CurrentPath));
     public bool HasClipboard => !string.IsNullOrWhiteSpace(_clipboardPath);
-    public bool IsEmpty => !IsLoading && Entries.Count == 0;
+    public bool HasError => !string.IsNullOrWhiteSpace(ErrorMessage);
+    public bool IsEmpty => !IsLoading && !HasError && Entries.Count == 0;
 
     [RelayCommand]
     private async Task Navigate(string? path)
@@ -361,6 +363,9 @@ public sealed partial class FileManagerViewModel : ObservableObject, IDisposable
         _loadCts = cts;
 
         IsLoading = true;
+        ErrorMessage = string.Empty;
+        OnPropertyChanged(nameof(HasError));
+        OnPropertyChanged(nameof(IsEmpty));
         try
         {
             IReadOnlyList<FileEntry> items = await _browser.EnumerateAsync(CurrentPath, SearchQuery, cts.Token);
@@ -374,6 +379,17 @@ public sealed partial class FileManagerViewModel : ObservableObject, IDisposable
         catch (OperationCanceledException)
         {
             // Superseded by newer navigation/search.
+        }
+        catch (Exception ex)
+        {
+            if (!cts.IsCancellationRequested && !_disposed)
+            {
+                Entries = new ObservableCollection<FileEntry>();
+                ErrorMessage = $"Could not read folder: {ex.Message}";
+                StatusMessage = ErrorMessage;
+                OnPropertyChanged(nameof(HasError));
+                OnPropertyChanged(nameof(IsEmpty));
+            }
         }
         finally
         {

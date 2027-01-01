@@ -7,6 +7,10 @@
                    Width="920" Height="740" MinWidth="680" MinHeight="480"
                    WindowStartupLocation="CenterScreen">
 
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="DemoBoolToVis" />
+    </Window.Resources>
+
     <Window.InputBindings>
         <KeyBinding Key="Escape" Command="{Binding Widgets.ExitEditModeCommand}" />
     </Window.InputBindings>
@@ -18,11 +22,33 @@
                        FontFamily="{DynamicResource FontFamilyApp}"
                        Foreground="{DynamicResource TextPrimaryBrush}"
                        FontSize="28" FontWeight="SemiBold" />
-            <TextBlock Text="Wallpaper-driven glassmorphism · Day 1 foundation"
+            <TextBlock Text="Wallpaper-driven glassmorphism · v0.1"
                        FontFamily="{DynamicResource FontFamilyApp}"
                        Foreground="{DynamicResource TextSecondaryBrush}"
                        FontSize="13"
                        Margin="{DynamicResource MarginBottom6}" />
+
+            <controls:Card Visibility="{Binding HasPendingCrashNotice, Converter={StaticResource DemoBoolToVis}}"
+                           Margin="{DynamicResource MarginBottom4}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding CrashNoticeText}"
+                               FontFamily="{DynamicResource FontFamilyApp}"
+                               FontSize="13"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap" />
+                    <Button Grid.Column="1" Content="Open logs" Command="{Binding OpenCrashLogsFolderCommand}"
+                            Style="{StaticResource GlassButtonStyle}" Margin="12,0,8,0" />
+                    <Button Grid.Column="2" Content="Dismiss" Command="{Binding DismissCrashNoticeCommand}"
+                            Style="{StaticResource AccentButtonStyle}" />
+                </Grid>
+            </controls:Card>
 
             <controls:Card Margin="{DynamicResource MarginBottom4}">
                 <StackPanel>

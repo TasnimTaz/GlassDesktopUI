@@ -1,6 +1,8 @@
+using System.Diagnostics;
 using System.Windows;
 using Shell.App.ViewModels;
 using Shell.Widgets.Services;
+using Shell.Widgets.Widgets.AppLauncher;
 
 namespace Shell.App.Views;
 
@@ -16,6 +18,7 @@ public partial class DockWindow : Window
         DataContext = viewModel;
         InitializeComponent();
 
+        PinnedAppsList.ItemsSource = new AppLauncherStore().Load().Take(4).ToList();
         Loaded += (_, _) => PositionAtBottomCenter();
         SizeChanged += (_, _) => PositionAtBottomCenter();
     }
@@ -38,5 +41,20 @@ public partial class DockWindow : Window
     private void OnToggleEditClick(object sender, RoutedEventArgs e)
     {
         _viewModel.Widgets.IsEditMode = !_viewModel.Widgets.IsEditMode;
+    }
+
+    private void OnPinnedAppClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.Button { Tag: string target } && !string.IsNullOrWhiteSpace(target))
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+            }
+            catch
+            {
+                // Ignore unavailable launch targets.
+            }
+        }
     }
 }

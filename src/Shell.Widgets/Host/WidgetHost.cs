@@ -46,7 +46,28 @@ public sealed class WidgetHost : IDisposable
 
     public IReadOnlyList<WidgetDescriptor> Descriptors => _descriptors;
 
+    public bool AreWidgetsVisible { get; private set; } = true;
+
     public event EventHandler? SettingsChanged;
+
+    public void SetAllWidgetsVisible(bool visible)
+    {
+        AreWidgetsVisible = visible;
+        foreach (WidgetWindow window in _windows.Values)
+        {
+            if (visible)
+            {
+                if (!window.IsVisible)
+                {
+                    window.Show();
+                }
+            }
+            else if (window.IsVisible)
+            {
+                window.Hide();
+            }
+        }
+    }
 
     public static List<WidgetLayout> ComputeDefaultLayouts(
         IReadOnlyList<WidgetDescriptor> descriptors,

@@ -29,7 +29,26 @@
             <Button Content="Settings" Command="{Binding OpenSettingsCommand}" Style="{StaticResource GlassButtonStyle}"
                     FontSize="12" Padding="12,6" Margin="0,0,8,0" />
             <Button Content="Edit Widgets" Click="OnToggleEditClick" Style="{StaticResource AccentButtonStyle}"
-                    FontSize="12" Padding="12,6" />
+                    FontSize="12" Padding="12,6" Margin="0,0,8,0" />
+
+            <Border Width="1" Background="{DynamicResource GlassBorderBrush}" Margin="0,4,8,4" />
+
+            <ItemsControl x:Name="PinnedAppsList">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding Name}"
+                                Click="OnPinnedAppClick"
+                                Tag="{Binding Target}"
+                                Style="{StaticResource GlassButtonStyle}"
+                                FontSize="12" Padding="10,6" Margin="0,0,6,0" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </StackPanel>
     </Border>
 </Window>

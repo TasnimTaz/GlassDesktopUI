@@ -1,9 +1,11 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System.Diagnostics;
 using Shell.App.Views;
 using Shell.Core;
 using Shell.Core.Interfaces;
 using Shell.Core.Models;
+using Shell.Core.Services;
 using Shell.Files.ViewModels;
 using Shell.Files.Views;
 using Shell.Monitor.ViewModels;
@@ -24,6 +26,7 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
     private readonly Func<DashboardWindow> _dashboardFactory;
     private readonly Func<FileManagerWindow> _fileManagerFactory;
     private readonly Func<SettingsWindow> _settingsFactory;
+    private readonly CrashLogger _crashLogger;
     private readonly AppSettings _settings;
     private DashboardWindow? _dashboardWindow;
     private FileManagerWindow? _fileManagerWindow;
@@ -42,6 +45,8 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _accentTextHex = "—";
     [ObservableProperty] private string _contrastRatio = "—";
     [ObservableProperty] private bool _isFallback;
+    [ObservableProperty] private bool _hasPendingCrashNotice;
+    [ObservableProperty] private string _crashNoticeText = string.Empty;
     [ObservableProperty] private ObservableCollection<SwatchItem> _swatches = new();
 
     public DemoViewModel(
@@ -52,7 +57,8 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
         WidgetManagerViewModel widgets,
         Func<DashboardWindow> dashboardFactory,
         Func<FileManagerWindow> fileManagerFactory,
-        Func<SettingsWindow> settingsFactory)
+        Func<SettingsWindow> settingsFactory,
+        CrashLogger crashLogger)
     {
         _wallpaper = wallpaper;
         _palette = palette;
@@ -62,11 +68,19 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
         _dashboardFactory = dashboardFactory;
         _fileManagerFactory = fileManagerFactory;
         _settingsFactory = settingsFactory;
+        _crashLogger = crashLogger;
         _settings = settingsStore.Load();
 
         _isDarkTheme = _settings.Theme == ThemeMode.Dark;
         _blurEnabled = _settings.BlurEnabled;
         _glassOpacity = Math.Clamp(_settings.GlassOpacity, 0.55, 0.70);
+
+        string? pendingCrash = _crashLogger.GetLatestPendingCrashLog();
+        if (!string.IsNullOrEmpty(pendingCrash))
+        {
+            HasPendingCrashNotice = true;
+            CrashNoticeText = $"Previous session recorded a crash log: {Path.GetFileName(pendingCrash)}";
+        }
     }
 
     public WidgetManagerViewModel Widgets { get; }
@@ -156,6 +170,28 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
             _fileManagerWindow = null;
         };
         _fileManagerWindow.Show();
+    }
+
+    [RelayCommand]
+    private void DismissCrashNotice()
+    {
+        _crashLogger.AcknowledgePendingCrashLogs();
+        HasPendingCrashNotice = false;
+        CrashNoticeText = string.Empty;
+    }
+
+    [RelayCommand]
+    private void OpenCrashLogsFolder()
+    {
+        try
+        {
+            Directory.CreateDirectory(_crashLogger.LogsDirectory);
+            Process.Start(new ProcessStartInfo(_crashLogger.LogsDirectory) { UseShellExecute = true });
+        }
+        catch
+        {
+            // Ignore if Explorer cannot be launched.
+        }
     }
 
     [RelayCommand]

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,6 +35,7 @@ public partial class App : System.Windows.Application
     private ServiceProvider? _services;
     private TrayIconService? _trayIcon;
     private DockWindow? _dockWindow;
+    private EditModeBannerWindow? _editModeBanner;
     private DemoWindow? _homeWindow;
     private SingleInstanceService? _singleInstance;
 
@@ -109,10 +111,10 @@ public partial class App : System.Windows.Application
         AppSettings settings = settingsStore.Load();
         _services.GetRequiredService<ThemeManager>().Apply(WallpaperPalette.Fallback(), settings);
 
-        DemoViewModel viewModel = _services.GetRequiredService<DemoViewModel>();
-        _ = viewModel.InitializeAsync();
         WidgetHost widgetHost = _services.GetRequiredService<WidgetHost>();
         _ = widgetHost.InitializeAsync();
+        DemoViewModel viewModel = _services.GetRequiredService<DemoViewModel>();
+        _ = viewModel.InitializeAsync();
 
         DemoWindow window = _services.GetRequiredService<DemoWindow>();
         _homeWindow = window;
@@ -129,6 +131,10 @@ public partial class App : System.Windows.Application
                 Shutdown();
             });
         _dockWindow.Show();
+
+        _editModeBanner = new EditModeBannerWindow(viewModel.Widgets);
+        viewModel.Widgets.PropertyChanged += OnWidgetManagerPropertyChanged;
+        UpdateEditModeBanner(viewModel.Widgets.IsEditMode);
 
         _trayIcon = new TrayIconService(
             onOpenControlCenter: ActivateHome,
@@ -177,6 +183,32 @@ public partial class App : System.Windows.Application
         }
     }
 
+    private void OnWidgetManagerPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(WidgetManagerViewModel.IsEditMode) &&
+            sender is WidgetManagerViewModel widgets)
+        {
+            Dispatcher.Invoke(() => UpdateEditModeBanner(widgets.IsEditMode));
+        }
+    }
+
+    private void UpdateEditModeBanner(bool visible)
+    {
+        if (_editModeBanner is null)
+        {
+            return;
+        }
+
+        if (visible && !_editModeBanner.IsVisible)
+        {
+            _editModeBanner.Show();
+        }
+        else if (!visible && _editModeBanner.IsVisible)
+        {
+            _editModeBanner.Hide();
+        }
+    }
+
     private void ActivateHome()
     {
         if (_homeWindow is null)
@@ -201,6 +233,12 @@ public partial class App : System.Windows.Application
 
         _trayIcon?.Dispose();
         _singleInstance?.Dispose();
+        if (_services is not null)
+        {
+            _services.GetRequiredService<WidgetManagerViewModel>().PropertyChanged -= OnWidgetManagerPropertyChanged;
+        }
+
+        _editModeBanner?.Close();
         _dockWindow?.Close();
         _services?.GetService<IDashboardMetricsService>()?.Dispose();
         _services?.GetService<WidgetManagerViewModel>()?.Dispose();

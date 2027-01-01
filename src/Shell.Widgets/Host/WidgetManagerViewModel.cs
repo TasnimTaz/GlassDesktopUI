@@ -1,3 +1,4 @@
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Shell.Widgets.Interfaces;
@@ -68,7 +69,15 @@ public sealed partial class WidgetManagerViewModel : ObservableObject, IDisposab
     [RelayCommand]
     private void ResetLayout()
     {
-        _host.ResetLayout();
+        MessageBoxResult answer = MessageBox.Show(
+            "Reset all widgets to their default positions and sizes?\n\nYour current layout will be replaced.",
+            "Reset layout",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+        if (answer == MessageBoxResult.Yes)
+        {
+            _host.ResetLayout();
+        }
     }
 
     [RelayCommand]

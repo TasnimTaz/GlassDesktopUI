@@ -119,6 +119,7 @@ public sealed class WidgetHost : IDisposable
 
         await _backdropService.EnsureLoadedAsync(cancellationToken);
         SyncWindows();
+        SettingsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public bool IsWidgetEnabled(string id)

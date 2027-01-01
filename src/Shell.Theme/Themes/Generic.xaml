@@ -34,6 +34,7 @@
     </Style>
 
     <Style TargetType="{x:Type windows:GlassWindow}">
+        <Setter Property="Icon" Value="pack://application:,,,/Shell.Theme;component/Resources/app.ico" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         <Setter Property="FontFamily" Value="{DynamicResource FontFamilyApp}" />
         <Setter Property="Background" Value="{DynamicResource GlassFallbackBrush}" />

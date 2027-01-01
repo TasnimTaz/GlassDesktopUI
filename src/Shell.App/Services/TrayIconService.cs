@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Windows;
 using WinForms = System.Windows.Forms;
 
 namespace Shell.App.Services;
@@ -36,12 +37,31 @@ public sealed class TrayIconService : IDisposable
 
         _notifyIcon = new WinForms.NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = LoadAppIcon(),
             Text = "Glass Desktop UI",
             ContextMenuStrip = _menu,
             Visible = true
         };
         _notifyIcon.DoubleClick += (_, _) => onOpenControlCenter();
+    }
+
+    private static Icon LoadAppIcon()
+    {
+        try
+        {
+            var uri = new Uri("pack://application:,,,/Shell.App;component/Resources/app.ico");
+            Stream? stream = System.Windows.Application.GetResourceStream(uri)?.Stream;
+            if (stream is not null)
+            {
+                return new Icon(stream);
+            }
+        }
+        catch (Exception)
+        {
+            // Fall through to the built-in icon if the embedded resource is unavailable.
+        }
+
+        return SystemIcons.Application;
     }
 
     public void Dispose()

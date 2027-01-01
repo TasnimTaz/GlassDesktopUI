@@ -1,6 +1,9 @@
+using Shell.Widgets.Host;
+using Shell.Widgets.Interfaces;
 using Shell.Widgets.Models;
 using Shell.Widgets.Services;
 using Shell.Widgets.Stores;
+using Shell.Widgets.Windows;
 using Xunit;
 
 namespace Shell.Tests;
@@ -81,5 +84,60 @@ public sealed class WidgetLayoutStoreTests : IDisposable
         Assert.Equal(1040 - 160, y);
         Assert.Equal(260, w);
         Assert.Equal(160, h);
+    }
+
+    [Fact]
+    public void MigrateLayouts_OldClippedSizes_ExpandsToNewMinimumsAndClamps()
+    {
+        var monitors = new List<MonitorInfoModel>
+        {
+            new(@"\\.\DISPLAY1", true, new Rect(0, 0, 1920, 1080), new Rect(0, 0, 1920, 1040), 1.0)
+        };
+        var descriptors = new List<WidgetDescriptor>
+        {
+            new("clock", "Clock", 280, 160, () => null!),
+            new("app-launcher", "App Launcher", 300, 230, () => null!)
+        };
+
+        var settings = new WidgetSettings
+        {
+            Layouts = new List<WidgetLayout>
+            {
+                new("clock", 1600, 900, 180, 110, @"\\.\DISPLAY1"),
+                new("app-launcher", 1700, 950, 220, 120, @"\\.\DISPLAY1")
+            }
+        };
+
+        Assert.True(WidgetHost.MigrateLayouts(settings, monitors, descriptors));
+
+        WidgetLayout clock = settings.Layouts.Single(l => l.Id == "clock");
+        WidgetLayout launcher = settings.Layouts.Single(l => l.Id == "app-launcher");
+        Assert.Equal(WidgetWindow.MinWidgetWidth, clock.W);
+        Assert.Equal(WidgetWindow.MinWidgetHeight, clock.H);
+        Assert.Equal(WidgetWindow.MinWidgetWidth, launcher.W);
+        Assert.Equal(WidgetWindow.MinWidgetHeight, launcher.H);
+        Assert.True(clock.X + clock.W <= 1920);
+        Assert.True(clock.Y + clock.H <= 1040);
+        Assert.True(launcher.X + launcher.W <= 1920);
+        Assert.True(launcher.Y + launcher.H <= 1040);
+        Assert.False(WidgetHost.MigrateLayouts(settings, monitors, descriptors));
+    }
+
+    [Fact]
+    public void Sanitize_SmallImportedLayout_EnforcesMinimumWidgetSize()
+    {
+        var monitors = new List<MonitorInfoModel>
+        {
+            new(@"\\.\DISPLAY1", true, new Rect(0, 0, 1920, 1080), new Rect(0, 0, 1920, 1040), 1.0)
+        };
+        var raw = new WidgetSettings
+        {
+            Layouts = new List<WidgetLayout> { new("clock", 100, 100, 180, 110, @"\\.\DISPLAY1") }
+        };
+
+        WidgetSettings sanitized = WidgetLayoutImportExportService.Sanitize(raw, monitors);
+
+        Assert.Equal(WidgetWindow.MinWidgetWidth, sanitized.Layouts[0].W);
+        Assert.Equal(WidgetWindow.MinWidgetHeight, sanitized.Layouts[0].H);
     }
 }

@@ -13,7 +13,7 @@ namespace Shell.Widgets.Host;
 /// </summary>
 public sealed class WidgetHost : IDisposable
 {
-    public const double DefaultColumnWidth = 260;
+    public const double DefaultColumnWidth = 280;
     public const double DefaultGap = 12;
     public const double DefaultEdgeMargin = 16;
 
@@ -109,7 +109,10 @@ public sealed class WidgetHost : IDisposable
 
         _initialized = true;
         _settings = _layoutStore.Load();
-        EnsureDefaultLayoutsAndFlags();
+        if (MigrateLayouts(_settings, MonitorService.GetMonitors(), _descriptors))
+        {
+            _layoutStore.Save(_settings);
+        }
 
         _backdropService.BackdropUpdated += OnBackdropUpdated;
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
@@ -179,7 +182,7 @@ public sealed class WidgetHost : IDisposable
         ArgumentNullException.ThrowIfNull(imported);
         IReadOnlyList<MonitorInfoModel> monitors = MonitorService.GetMonitors();
         _settings = WidgetLayoutImportExportService.Sanitize(imported, monitors);
-        EnsureDefaultLayoutsAndFlags();
+        MigrateLayouts(_settings, monitors, _descriptors);
         _layoutStore.Save(_settings);
         SyncWindows();
         SettingsChanged?.Invoke(this, EventArgs.Empty);
@@ -219,27 +222,62 @@ public sealed class WidgetHost : IDisposable
         _widgets.Clear();
     }
 
-    private void EnsureDefaultLayoutsAndFlags()
+    /// <summary>
+    /// Fills missing enabled flags/layouts and migrates persisted layouts saved with
+    /// older minimum sizes or off-work-area positions. Returns true when modified.
+    /// </summary>
+    public static bool MigrateLayouts(
+        WidgetSettings settings,
+        IReadOnlyList<MonitorInfoModel> monitors,
+        IReadOnlyList<WidgetDescriptor> descriptors)
     {
-        IReadOnlyList<MonitorInfoModel> monitors = MonitorService.GetMonitors();
-        List<WidgetLayout> defaults = ComputeDefaultLayouts(_descriptors, monitors);
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(monitors);
+        ArgumentNullException.ThrowIfNull(descriptors);
 
-        foreach (WidgetDescriptor d in _descriptors)
+        List<WidgetLayout> defaults = ComputeDefaultLayouts(descriptors, monitors);
+        bool migrated = false;
+
+        foreach (WidgetDescriptor d in descriptors)
         {
-            if (!_settings.Enabled.ContainsKey(d.Id))
+            if (!settings.Enabled.ContainsKey(d.Id))
             {
-                _settings.Enabled[d.Id] = true;
+                settings.Enabled[d.Id] = true;
+                migrated = true;
             }
 
-            if (!_settings.Layouts.Any(l => string.Equals(l.Id, d.Id, StringComparison.OrdinalIgnoreCase)))
+            int index = settings.Layouts.FindIndex(
+                l => string.Equals(l.Id, d.Id, StringComparison.OrdinalIgnoreCase));
+            if (index < 0)
             {
                 WidgetLayout? def = defaults.FirstOrDefault(l => string.Equals(l.Id, d.Id, StringComparison.OrdinalIgnoreCase));
                 if (def is not null)
                 {
-                    _settings.Layouts.Add(def);
+                    settings.Layouts.Add(def);
+                    migrated = true;
                 }
+
+                continue;
+            }
+
+            WidgetLayout existing = settings.Layouts[index];
+            MonitorInfoModel monitor = MonitorService.ResolveMonitor(monitors, existing.Monitor);
+            (double cx, double cy, double cw, double ch) = MonitorService.ClampToWorkArea(
+                existing.X, existing.Y, existing.W, existing.H,
+                monitor.WorkAreaDip,
+                WidgetWindow.MinWidgetWidth,
+                WidgetWindow.MinWidgetHeight);
+
+            if (Math.Abs(cx - existing.X) > 0.01 || Math.Abs(cy - existing.Y) > 0.01 ||
+                Math.Abs(cw - existing.W) > 0.01 || Math.Abs(ch - existing.H) > 0.01 ||
+                !string.Equals(monitor.DeviceName, existing.Monitor, StringComparison.OrdinalIgnoreCase))
+            {
+                settings.Layouts[index] = new WidgetLayout(d.Id, cx, cy, cw, ch, monitor.DeviceName);
+                migrated = true;
             }
         }
+
+        return migrated;
     }
 
     private void SyncWindows()

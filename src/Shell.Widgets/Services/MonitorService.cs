@@ -186,8 +186,8 @@ public static class MonitorService
         double w,
         double h,
         Rect workAreaDip,
-        double minWidth = 160,
-        double minHeight = 100)
+        double minWidth = 260,
+        double minHeight = 160)
     {
         double clampedW = Math.Clamp(w, minWidth, Math.Max(minWidth, workAreaDip.Width));
         double clampedH = Math.Clamp(h, minHeight, Math.Max(minHeight, workAreaDip.Height));

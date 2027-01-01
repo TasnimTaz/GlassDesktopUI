@@ -21,8 +21,8 @@ public static class GridSnap
         double w,
         double h,
         double gridSize,
-        double minWidth = 160,
-        double minHeight = 100)
+        double minWidth = 260,
+        double minHeight = 160)
     {
         double snappedX = Snap(x, gridSize);
         double snappedY = Snap(y, gridSize);

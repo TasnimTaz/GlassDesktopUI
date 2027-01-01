@@ -13,8 +13,10 @@ namespace Shell.Widgets.Windows;
 /// </summary>
 public sealed class WidgetWindow : Window
 {
-    public const double MinWidgetWidth = 180;
-    public const double MinWidgetHeight = 110;
+    // Large enough to show the clock date, calendar grid, and App Launcher controls
+    // without clipping at 100% and 150% Windows scaling.
+    public const double MinWidgetWidth = 260;
+    public const double MinWidgetHeight = 160;
 
     public static readonly DependencyProperty WidgetTitleProperty = DependencyProperty.Register(
         nameof(WidgetTitle), typeof(string), typeof(WidgetWindow), new PropertyMetadata(string.Empty));

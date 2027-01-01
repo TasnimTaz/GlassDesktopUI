@@ -1,6 +1,7 @@
 using Shell.App.Services;
 using Shell.Widgets.Models;
 using Shell.Widgets.Services;
+using Shell.Widgets.Windows;
 using Xunit;
 
 namespace Shell.Tests;
@@ -69,8 +70,9 @@ public sealed class SettingsAndImportTests : IDisposable
 
         WidgetLayout clock = Assert.Single(imported.Settings.Layouts);
         Assert.Equal(@"\\.\DISPLAY1", clock.Monitor);
-        Assert.Equal(1920 - 260, clock.X);
-        Assert.Equal(1040 - 125, clock.Y);
+        Assert.Equal(1920 - WidgetWindow.MinWidgetWidth, clock.X);
+        Assert.Equal(1040 - WidgetWindow.MinWidgetHeight, clock.Y);
+        Assert.Equal(WidgetWindow.MinWidgetHeight, clock.H);
     }
 
     [Fact]

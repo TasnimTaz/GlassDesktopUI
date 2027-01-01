@@ -63,12 +63,12 @@ public partial class App : System.Windows.Application
         collection.AddTransient<FileManagerWindow>();
         collection.AddTransient<SettingsViewModel>();
         collection.AddTransient<SettingsWindow>();
-        collection.AddSingleton(new WidgetDescriptor("clock", "Clock", 260, 125, () => new ClockWidgetViewModel()));
-        collection.AddSingleton(new WidgetDescriptor("calendar", "Calendar", 260, 260, () => new CalendarWidgetViewModel()));
-        collection.AddSingleton(sp => new WidgetDescriptor("cpu-ram", "CPU / RAM", 260, 135,
+        collection.AddSingleton(new WidgetDescriptor("clock", "Clock", 280, 160, () => new ClockWidgetViewModel()));
+        collection.AddSingleton(new WidgetDescriptor("calendar", "Calendar", 280, 300, () => new CalendarWidgetViewModel()));
+        collection.AddSingleton(sp => new WidgetDescriptor("cpu-ram", "CPU / RAM", 280, 160,
             () => new CpuRamWidgetViewModel(sp.GetRequiredService<ISystemMetricsService>())));
-        collection.AddSingleton(new WidgetDescriptor("notes", "Notes", 260, 160, () => new NotesWidgetViewModel()));
-        collection.AddSingleton(new WidgetDescriptor("app-launcher", "App Launcher", 260, 145, () => new AppLauncherWidgetViewModel()));
+        collection.AddSingleton(new WidgetDescriptor("notes", "Notes", 280, 190, () => new NotesWidgetViewModel()));
+        collection.AddSingleton(new WidgetDescriptor("app-launcher", "App Launcher", 300, 230, () => new AppLauncherWidgetViewModel()));
         collection.AddSingleton<WidgetHost>();
         collection.AddSingleton<WidgetManagerViewModel>();
         collection.AddSingleton<Func<DashboardWindow>>(sp => () => sp.GetRequiredService<DashboardWindow>());

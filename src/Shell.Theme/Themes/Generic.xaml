@@ -69,13 +69,16 @@
                                             WindowChrome.IsHitTestVisibleInChrome="True">
                                     <Button x:Name="PART_MinimizeButton"
                                             Style="{StaticResource GlassTitleBarButtonStyle}"
-                                            Content="&#x2014;" />
+                                            Content="&#x2014;"
+                                            ToolTip="Minimize" />
                                     <Button x:Name="PART_MaximizeButton"
                                             Style="{StaticResource GlassTitleBarButtonStyle}"
-                                            Content="&#x25A1;" />
+                                            Content="&#x25A1;"
+                                            ToolTip="Maximize" />
                                     <Button x:Name="PART_CloseButton"
                                             Style="{StaticResource GlassTitleBarButtonStyle}"
-                                            Content="&#x2715;" />
+                                            Content="&#x2715;"
+                                            ToolTip="Close" />
                                 </StackPanel>
                             </Grid>
 
@@ -85,6 +88,8 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="WindowState" Value="Maximized">
                             <Setter TargetName="RootBorder" Property="CornerRadius" Value="0" />
+                            <Setter TargetName="PART_MaximizeButton" Property="Content" Value="&#x29C9;" />
+                            <Setter TargetName="PART_MaximizeButton" Property="ToolTip" Value="Restore" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

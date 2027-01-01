@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Shell;
@@ -26,7 +27,10 @@ public class GlassWindow : Window
     public GlassWindow()
     {
         UseLayoutRounding = true;
-        WindowStyle = WindowStyle.SingleBorderWindow;
+        // WindowChrome provides the caption drag/snap/resize behavior. A borderless
+        // HWND removes WS_CAPTION so DWM does not draw a second set of native
+        // caption buttons over the custom ones in the GlassWindow template.
+        WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.CanResize;
 
         WindowChrome.SetWindowChrome(this, new WindowChrome
@@ -86,6 +90,20 @@ public class GlassWindow : Window
         chrome.ResizeBorderThickness = WindowState == WindowState.Maximized
             ? new Thickness(0)
             : new Thickness(6);
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        // With WindowStyle.None there is no system menu; keep Alt+F4 working
+        // consistently (including windows whose Closing handler hides to tray).
+        if (e.Key == Key.System && e.SystemKey == Key.F4)
+        {
+            Close();
+            e.Handled = true;
+            return;
+        }
+
+        base.OnKeyDown(e);
     }
 
     public override void OnApplyTemplate()

@@ -317,9 +317,13 @@ public sealed class WidgetHost : IDisposable
             window.SetBoundsSilently(screenX, screenY, cw, ch);
             UpdateWindowBackdrop(window, monitors, virtualBounds);
 
-            if (!window.IsVisible)
+            if (AreWidgetsVisible && !window.IsVisible)
             {
                 window.Show();
+            }
+            else if (!AreWidgetsVisible && window.IsVisible)
+            {
+                window.Hide();
             }
         }
 

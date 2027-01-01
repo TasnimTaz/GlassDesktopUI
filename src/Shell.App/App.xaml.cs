@@ -120,6 +120,7 @@ public partial class App : System.Windows.Application
                 else
                 {
                     _dockWindow.Show();
+                    _dockWindow.Activate();
                 }
             },
             onToggleWidgets: () => widgetHost.SetAllWidgetsVisible(!widgetHost.AreWidgetsVisible),
@@ -129,6 +130,19 @@ public partial class App : System.Windows.Application
                 window.AllowClose = true;
                 Shutdown();
             });
+
+        string? pendingCrash = _crashLogger.GetLatestPendingCrashLog();
+        if (!string.IsNullOrWhiteSpace(pendingCrash))
+        {
+            System.Windows.MessageBox.Show(
+                window,
+                "Glass Desktop UI recovered from an unexpected crash in the previous session.\n\n" +
+                $"Crash log:\n{pendingCrash}\n\nLogs are stored in %AppData%\\GlassDesktopUI\\logs.",
+                "Glass Desktop UI",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            _crashLogger.AcknowledgePendingCrashLogs();
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)

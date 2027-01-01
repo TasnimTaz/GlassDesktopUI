@@ -112,7 +112,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void ExportWidgetLayout()
     {
-        var dialog = new SaveFileDialog
+        var dialog = new Microsoft.Win32.SaveFileDialog
         {
             Title = "Export widget layout",
             Filter = "JSON files (*.json)|*.json",
@@ -131,7 +131,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void ImportWidgetLayout()
     {
-        var dialog = new OpenFileDialog
+        var dialog = new Microsoft.Win32.OpenFileDialog
         {
             Title = "Import widget layout",
             Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",

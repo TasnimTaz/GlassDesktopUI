@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Shell.App.Services;
 using Shell.App.ViewModels;
@@ -27,15 +28,23 @@ using Shell.Widgets.Widgets.Notes;
 
 namespace Shell.App;
 
-public partial class App : Application
+public partial class App : System.Windows.Application
 {
+    private readonly CrashLogger _crashLogger = new();
     private ServiceProvider? _services;
+    private TrayIconService? _trayIcon;
+    private DockWindow? _dockWindow;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+        TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+
         var collection = new ServiceCollection();
+        collection.AddSingleton(_crashLogger);
         collection.AddSingleton<ISettingsStore>(new JsonSettingsStore());
         collection.AddSingleton<IWidgetLayoutStore>(new JsonWidgetLayoutStore());
         collection.AddSingleton<IWallpaperService, WallpaperService>();
@@ -81,10 +90,38 @@ public partial class App : Application
         var window = _services.GetRequiredService<DemoWindow>();
         MainWindow = window;
         window.Show();
+
+        void ActivateHome()
+        {
+            if (window.WindowState == WindowState.Minimized)
+            {
+                window.WindowState = WindowState.Normal;
+            }
+
+            window.Show();
+            window.Activate();
+        }
+
+        _dockWindow = new DockWindow(viewModel, ActivateHome);
+        _dockWindow.Show();
+
+        _trayIcon = new TrayIconService(
+            onOpenControlCenter: ActivateHome,
+            onOpenFiles: () => viewModel.OpenFileManagerCommand.Execute(null),
+            onOpenDashboard: () => viewModel.OpenDashboardCommand.Execute(null),
+            onOpenSettings: () => viewModel.OpenSettingsCommand.Execute(null),
+            onToggleEditMode: () => viewModel.Widgets.IsEditMode = !viewModel.Widgets.IsEditMode,
+            onExit: Shutdown);
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        DispatcherUnhandledException -= OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException -= OnDomainUnhandledException;
+        TaskScheduler.UnobservedTaskException -= OnUnobservedTaskException;
+
+        _trayIcon?.Dispose();
+        _dockWindow?.Close();
         _services?.GetService<IDashboardMetricsService>()?.Dispose();
         _services?.GetService<WidgetManagerViewModel>()?.Dispose();
         _services?.GetService<WidgetHost>()?.Dispose();
@@ -93,5 +130,24 @@ public partial class App : Application
         _services?.GetService<IWallpaperService>()?.Dispose();
         _services?.Dispose();
         base.OnExit(e);
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        _crashLogger.WriteCrashLog("DispatcherUnhandledException", e.Exception);
+    }
+
+    private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        if (e.ExceptionObject is Exception ex)
+        {
+            _crashLogger.WriteCrashLog("AppDomain.UnhandledException", ex);
+        }
+    }
+
+    private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        _crashLogger.WriteCrashLog("TaskScheduler.UnobservedTaskException", e.Exception);
+        e.SetObserved();
     }
 }

@@ -1,0 +1,42 @@
+using System.Windows;
+using Shell.App.ViewModels;
+using Shell.Widgets.Services;
+
+namespace Shell.App.Views;
+
+public partial class DockWindow : Window
+{
+    private readonly DemoViewModel _viewModel;
+    private readonly Action _onOpenHome;
+
+    public DockWindow(DemoViewModel viewModel, Action onOpenHome)
+    {
+        _viewModel = viewModel;
+        _onOpenHome = onOpenHome;
+        DataContext = viewModel;
+        InitializeComponent();
+
+        Loaded += (_, _) => PositionAtBottomCenter();
+        SizeChanged += (_, _) => PositionAtBottomCenter();
+    }
+
+    private void PositionAtBottomCenter()
+    {
+        IReadOnlyList<MonitorInfoModel> monitors = MonitorService.GetMonitors();
+        MonitorInfoModel primary = MonitorService.ResolveMonitor(monitors, null);
+        Rect work = primary.WorkAreaDip;
+
+        Left = work.Left + Math.Max(0, (work.Width - ActualWidth) / 2.0);
+        Top = work.Top + Math.Max(0, work.Height - ActualHeight - 12);
+    }
+
+    private void OnHomeClick(object sender, RoutedEventArgs e)
+    {
+        _onOpenHome();
+    }
+
+    private void OnToggleEditClick(object sender, RoutedEventArgs e)
+    {
+        _viewModel.Widgets.IsEditMode = !_viewModel.Widgets.IsEditMode;
+    }
+}

@@ -53,6 +53,7 @@ public sealed partial class FileManagerViewModel : ObservableObject, IDisposable
     public bool CanGoForward => _forwardStack.Count > 0;
     public bool CanGoUp => !string.IsNullOrEmpty(Path.GetDirectoryName(CurrentPath));
     public bool HasClipboard => !string.IsNullOrWhiteSpace(_clipboardPath);
+    public bool IsEmpty => !IsLoading && Entries.Count == 0;
 
     [RelayCommand]
     private async Task Navigate(string? path)
@@ -367,6 +368,7 @@ public sealed partial class FileManagerViewModel : ObservableObject, IDisposable
             {
                 Entries = new ObservableCollection<FileEntry>(items);
                 StatusMessage = $"{items.Count} items";
+                OnPropertyChanged(nameof(IsEmpty));
             }
         }
         catch (OperationCanceledException)
@@ -378,6 +380,7 @@ public sealed partial class FileManagerViewModel : ObservableObject, IDisposable
             if (!cts.IsCancellationRequested)
             {
                 IsLoading = false;
+                OnPropertyChanged(nameof(IsEmpty));
             }
         }
     }

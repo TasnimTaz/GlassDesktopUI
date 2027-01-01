@@ -3,7 +3,7 @@
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:controls="clr-namespace:Shell.Theme.Controls;assembly=Shell.Theme"
                    xmlns:theme="clr-namespace:Shell.Theme.Windows;assembly=Shell.Theme"
-                   Title="Glass Desktop UI — Day 4"
+                   Title="Glass Desktop UI — v0.1"
                    Width="920" Height="740" MinWidth="680" MinHeight="480"
                    WindowStartupLocation="CenterScreen">
 

@@ -98,4 +98,32 @@ public sealed class SettingsAndImportTests : IDisposable
         Assert.True(File.Exists(flag));
         Assert.False(new TrayNoticeService(flag).ShouldShow());
     }
+
+    [Fact]
+    public void SingleInstanceService_SecondLaunchSignalsRunningInstance()
+    {
+        string suffix = Guid.NewGuid().ToString("N");
+        string mutexName = $@"Local\GlassDesktopUI.Test.{suffix}";
+        string pipeName = $@"Local\GlassDesktopUI.TestPipe.{suffix}";
+        using var activated = new ManualResetEventSlim(false);
+
+        using var first = new SingleInstanceService(mutexName, pipeName, () => activated.Set());
+        Assert.True(first.TryAcquire());
+
+        // Wait briefly for the listener pipe to be ready.
+        for (int i = 0; i < 30 && !activated.IsSet; i++)
+        {
+            var probe = new SingleInstanceService(mutexName, pipeName);
+            Assert.False(probe.TryAcquire());
+            probe.Dispose();
+            if (probe.SignalRunningInstance())
+            {
+                break;
+            }
+
+            Thread.Sleep(50);
+        }
+
+        Assert.True(activated.Wait(TimeSpan.FromSeconds(3)));
+    }
 }

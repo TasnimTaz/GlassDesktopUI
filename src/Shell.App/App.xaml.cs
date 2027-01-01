@@ -34,6 +34,8 @@ public partial class App : System.Windows.Application
     private ServiceProvider? _services;
     private TrayIconService? _trayIcon;
     private DockWindow? _dockWindow;
+    private DemoWindow? _homeWindow;
+    private SingleInstanceService? _singleInstance;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -42,6 +44,26 @@ public partial class App : System.Windows.Application
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+
+        var singleInstance = new SingleInstanceService(onActivate: () => Dispatcher.BeginInvoke(() =>
+        {
+            ActivateHome();
+            if (_dockWindow is not null && !_dockWindow.IsVisible)
+            {
+                _dockWindow.Show();
+            }
+
+            _dockWindow?.Activate();
+        }));
+        if (!singleInstance.TryAcquire())
+        {
+            singleInstance.SignalRunningInstance();
+            singleInstance.Dispose();
+            Shutdown();
+            return;
+        }
+
+        _singleInstance = singleInstance;
 
         var collection = new ServiceCollection();
         collection.AddSingleton(_crashLogger);
@@ -89,20 +111,10 @@ public partial class App : System.Windows.Application
         WidgetHost widgetHost = _services.GetRequiredService<WidgetHost>();
         _ = widgetHost.InitializeAsync();
 
-        var window = _services.GetRequiredService<DemoWindow>();
+        DemoWindow window = _services.GetRequiredService<DemoWindow>();
+        _homeWindow = window;
         MainWindow = window;
         window.Show();
-
-        void ActivateHome()
-        {
-            if (window.WindowState == WindowState.Minimized)
-            {
-                window.WindowState = WindowState.Normal;
-            }
-
-            window.Show();
-            window.Activate();
-        }
 
         _dockWindow = new DockWindow(
             viewModel,
@@ -154,6 +166,22 @@ public partial class App : System.Windows.Application
         }
     }
 
+    private void ActivateHome()
+    {
+        if (_homeWindow is null)
+        {
+            return;
+        }
+
+        if (_homeWindow.WindowState == WindowState.Minimized)
+        {
+            _homeWindow.WindowState = WindowState.Normal;
+        }
+
+        _homeWindow.Show();
+        _homeWindow.Activate();
+    }
+
     protected override void OnExit(ExitEventArgs e)
     {
         DispatcherUnhandledException -= OnDispatcherUnhandledException;
@@ -161,6 +189,7 @@ public partial class App : System.Windows.Application
         TaskScheduler.UnobservedTaskException -= OnUnobservedTaskException;
 
         _trayIcon?.Dispose();
+        _singleInstance?.Dispose();
         _dockWindow?.Close();
         _services?.GetService<IDashboardMetricsService>()?.Dispose();
         _services?.GetService<WidgetManagerViewModel>()?.Dispose();

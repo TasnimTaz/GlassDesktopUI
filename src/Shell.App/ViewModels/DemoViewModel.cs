@@ -243,6 +243,7 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
         _syncingSettings = true;
         try
         {
+            _settings.ManualWallpaperPath = _settingsStore.Load().ManualWallpaperPath;
             _settingsStore.Save(_settings);
             if (_lastPalette is not null)
             {

@@ -68,6 +68,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         LoadFromSettings(_settings);
 
         _settingsStore.SettingsChanged += OnExternalSettingsChanged;
+        _wallpaperService.Changed += OnWallpaperChanged;
         _ = LoadPaletteAsync();
     }
 
@@ -124,8 +125,15 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             return;
         }
 
-        WidgetLayoutImportExportService.ExportToFile(dialog.FileName, _widgetHost.Settings);
-        StatusMessage = $"Exported widget layout to {Path.GetFileName(dialog.FileName)}.";
+        try
+        {
+            WidgetLayoutImportExportService.ExportToFile(dialog.FileName, _widgetHost.Settings);
+            StatusMessage = $"Exported widget layout to {Path.GetFileName(dialog.FileName)}.";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            StatusMessage = $"Export failed: {ex.Message}";
+        }
     }
 
     [RelayCommand]
@@ -182,6 +190,24 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
         _disposed = true;
         _settingsStore.SettingsChanged -= OnExternalSettingsChanged;
+        _wallpaperService.Changed -= OnWallpaperChanged;
+    }
+
+    private async void OnWallpaperChanged(object? sender, WallpaperChangedEventArgs e)
+    {
+        if (_syncing || _disposed)
+        {
+            return;
+        }
+
+        try
+        {
+            await LoadPaletteAsync();
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Could not refresh palette: {ex.Message}";
+        }
     }
 
     partial void OnActiveSectionChanged(SettingsSection value)
@@ -257,6 +283,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _syncing = true;
         try
         {
+            _settings.ManualWallpaperPath = _settingsStore.Load().ManualWallpaperPath;
             _settingsStore.Save(_settings);
         }
         finally
@@ -282,6 +309,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _syncing = true;
         try
         {
+            _settings.ManualWallpaperPath = _settingsStore.Load().ManualWallpaperPath;
             _settingsStore.Save(_settings);
             _themeManager.Apply(_currentPalette, _settings);
             StatusMessage = status;

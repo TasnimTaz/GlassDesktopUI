@@ -396,6 +396,11 @@ public sealed class FileBrowserService
 
     private static void CopyDirectoryRecursive(string sourceDir, string targetDir)
     {
+        if (new DirectoryInfo(sourceDir).LinkTarget is not null)
+        {
+            throw new IOException($"Folder links are not supported: {sourceDir}");
+        }
+
         Directory.CreateDirectory(targetDir);
 
         foreach (string file in Directory.GetFiles(sourceDir))

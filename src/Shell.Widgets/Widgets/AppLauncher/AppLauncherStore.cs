@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 
 namespace Shell.Widgets.Widgets.AppLauncher;
@@ -24,6 +25,33 @@ public sealed class AppLauncherStore
     }
 
     public string StorePath { get; }
+
+    /// <summary>Raised whenever the pinned-app list is saved, so the dock can update immediately.</summary>
+    public static event EventHandler? Changed;
+
+    /// <summary>
+    /// Starts a pinned app and reports a friendly error instead of swallowing failures.
+    /// </summary>
+    public static bool TryLaunch(string? target, out string? error)
+    {
+        if (string.IsNullOrWhiteSpace(target))
+        {
+            error = "No launch target was specified.";
+            return false;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(target.Trim()) { UseShellExecute = true });
+            error = null;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            error = $"Could not start \"{target.Trim()}\": {ex.Message}";
+            return false;
+        }
+    }
 
     public static List<PinnedAppItem> CreateDefaultItems() => new()
     {
@@ -66,5 +94,6 @@ public sealed class AppLauncherStore
         string tempPath = StorePath + ".tmp";
         File.WriteAllText(tempPath, json);
         File.Move(tempPath, StorePath, overwrite: true);
+        Changed?.Invoke(null, EventArgs.Empty);
     }
 }

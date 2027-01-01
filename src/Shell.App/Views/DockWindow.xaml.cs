@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Windows;
 using Shell.App.ViewModels;
 using Shell.Widgets.Services;
@@ -22,9 +21,21 @@ public partial class DockWindow : Window
         DataContext = viewModel;
         InitializeComponent();
 
-        PinnedAppsList.ItemsSource = new AppLauncherStore().Load().Take(4).ToList();
+        RefreshPinnedApps();
+        AppLauncherStore.Changed += OnLauncherChanged;
+        Closed += (_, _) => AppLauncherStore.Changed -= OnLauncherChanged;
         Loaded += (_, _) => PositionAtBottomCenter();
         SizeChanged += (_, _) => PositionAtBottomCenter();
+    }
+
+    private void RefreshPinnedApps()
+    {
+        PinnedAppsList.ItemsSource = new AppLauncherStore().Load().Take(4).ToList();
+    }
+
+    private void OnLauncherChanged(object? sender, EventArgs e)
+    {
+        Dispatcher.Invoke(RefreshPinnedApps);
     }
 
     private void PositionAtBottomCenter()
@@ -59,16 +70,21 @@ public partial class DockWindow : Window
 
     private void OnPinnedAppClick(object sender, RoutedEventArgs e)
     {
-        if (sender is System.Windows.Controls.Button { Tag: string target } && !string.IsNullOrWhiteSpace(target))
+        if (sender is not System.Windows.Controls.Button { Tag: string target } ||
+            string.IsNullOrWhiteSpace(target))
         {
-            try
-            {
-                Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
-            }
-            catch
-            {
-                // Ignore unavailable launch targets.
-            }
+            return;
+        }
+
+        if (AppLauncherStore.TryLaunch(target, out string? error))
+        {
+            DockErrorText.Text = string.Empty;
+            DockErrorText.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            DockErrorText.Text = error ?? "Could not start the app.";
+            DockErrorText.Visibility = Visibility.Visible;
         }
     }
 }

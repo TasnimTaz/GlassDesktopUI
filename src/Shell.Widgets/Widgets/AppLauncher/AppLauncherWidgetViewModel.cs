@@ -1,7 +1,7 @@
-using System.Diagnostics;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Win32;
 using Shell.Widgets.Interfaces;
 
 namespace Shell.Widgets.Widgets.AppLauncher;
@@ -17,6 +17,8 @@ public sealed partial class AppLauncherWidgetViewModel : ObservableObject, IWidg
     [ObservableProperty] private ObservableCollection<PinnedAppItem> _apps;
     [ObservableProperty] private string _newAppName = string.Empty;
     [ObservableProperty] private string _newAppTarget = string.Empty;
+    [ObservableProperty] private string _errorMessage = string.Empty;
+    [ObservableProperty] private bool _isEditMode;
 
     public AppLauncherWidgetViewModel(AppLauncherStore? store = null)
     {
@@ -35,46 +37,84 @@ public sealed partial class AppLauncherWidgetViewModel : ObservableObject, IWidg
     [RelayCommand]
     private void Launch(PinnedAppItem? item)
     {
-        if (item is null || string.IsNullOrWhiteSpace(item.Target))
+        if (item is null)
         {
             return;
         }
 
-        try
+        if (AppLauncherStore.TryLaunch(item.Target, out string? error))
         {
-            Process.Start(new ProcessStartInfo(item.Target) { UseShellExecute = true });
+            ErrorMessage = string.Empty;
         }
-        catch
+        else
         {
-            // Ignore invalid/unavailable launch targets without crashing the widget host.
+            ErrorMessage = error ?? "Could not start the app.";
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
+    private void Browse()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Choose an app to pin",
+            Filter = "Applications (*.exe;*.lnk;*.bat;*.cmd;*.msi;*.url)|*.exe;*.lnk;*.bat;*.cmd;*.msi;*.url|All files (*.*)|*.*",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        string target = dialog.FileName;
+        string name = Path.GetFileNameWithoutExtension(target);
+        AddPinnedApp(name, target);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private void AddApp()
     {
-        if (string.IsNullOrWhiteSpace(NewAppName) || string.IsNullOrWhiteSpace(NewAppTarget))
-        {
-            return;
-        }
-
-        Apps.Add(new PinnedAppItem(NewAppName.Trim(), NewAppTarget.Trim()));
-        NewAppName = string.Empty;
-        NewAppTarget = string.Empty;
-        _store.Save(Apps);
+        AddPinnedApp(NewAppName, NewAppTarget);
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private void RemoveApp(PinnedAppItem? item)
     {
-        if (item is null)
+        if (item is null || !IsEditMode)
         {
             return;
         }
 
         if (Apps.Remove(item))
         {
+            ErrorMessage = string.Empty;
             _store.Save(Apps);
         }
+    }
+
+    private bool CanEdit() => IsEditMode;
+
+    private void AddPinnedApp(string? name, string? target)
+    {
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(target))
+        {
+            ErrorMessage = "Enter both a name and a target, or use Browse to pick an app.";
+            return;
+        }
+
+        Apps.Add(new PinnedAppItem(name.Trim(), target.Trim()));
+        NewAppName = string.Empty;
+        NewAppTarget = string.Empty;
+        ErrorMessage = string.Empty;
+        _store.Save(Apps);
+    }
+
+    partial void OnIsEditModeChanged(bool value)
+    {
+        BrowseCommand.NotifyCanExecuteChanged();
+        AddAppCommand.NotifyCanExecuteChanged();
+        RemoveAppCommand.NotifyCanExecuteChanged();
     }
 }

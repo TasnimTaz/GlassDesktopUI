@@ -1,5 +1,6 @@
 using Shell.App.Services;
 using Shell.Widgets.Models;
+using Shell.Widgets.Widgets.AppLauncher;
 using Shell.Widgets.Services;
 using Shell.Widgets.Windows;
 using Xunit;
@@ -137,5 +138,29 @@ public sealed class SettingsAndImportTests : IDisposable
         service.MarkCompleted();
         Assert.True(File.Exists(flag));
         Assert.False(service.ShouldShow());
+    }
+
+    [Fact]
+    public void AppLauncherStore_SaveRaisesChangedAndTryLaunchReportsError()
+    {
+        var store = new AppLauncherStore(Path.Combine(_tempDir, "launcher.json"));
+        int changedCount = 0;
+        EventHandler handler = (_, _) => changedCount++;
+        AppLauncherStore.Changed += handler;
+        try
+        {
+            store.Save(new[] { new PinnedAppItem("Missing", "definitely-not-a-real-app-xyz.exe") });
+            Assert.Equal(1, changedCount);
+            Assert.Single(store.Load());
+
+            Assert.False(AppLauncherStore.TryLaunch("definitely-not-a-real-app-xyz.exe", out string? error));
+            Assert.Contains("Could not start", error);
+            Assert.False(AppLauncherStore.TryLaunch(null, out error));
+            Assert.Contains("No launch target", error);
+        }
+        finally
+        {
+            AppLauncherStore.Changed -= handler;
+        }
     }
 }

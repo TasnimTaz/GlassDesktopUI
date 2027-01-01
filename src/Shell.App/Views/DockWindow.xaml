@@ -19,44 +19,58 @@
             <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.25" Color="#000000" />
         </Border.Effect>
 
-        <StackPanel Orientation="Horizontal">
-            <Button Content="Home" Click="OnHomeClick" Style="{StaticResource GlassButtonStyle}"
-                    FontSize="12" Padding="12,6" Margin="0,0,8,0" />
-            <Button Content="Files" Command="{Binding OpenFileManagerCommand}" Style="{StaticResource GlassButtonStyle}"
-                    FontSize="12" Padding="12,6" Margin="0,0,8,0" />
-            <Button Content="Monitor" Command="{Binding OpenDashboardCommand}" Style="{StaticResource GlassButtonStyle}"
-                    FontSize="12" Padding="12,6" Margin="0,0,8,0" />
-            <Button Content="Settings" Command="{Binding OpenSettingsCommand}" Style="{StaticResource GlassButtonStyle}"
-                    FontSize="12" Padding="12,6" Margin="0,0,8,0" />
-            <Button Content="Edit Widgets" Click="OnToggleEditClick" Style="{StaticResource AccentButtonStyle}"
-                    FontSize="12" Padding="12,6" Margin="0,0,8,0"
-                    ToolTip="Toggle widget drag and resize mode" />
-            <Button Content="{Binding ToggleWidgetsLabel}" Click="OnToggleWidgetsClick"
-                    Style="{StaticResource GlassButtonStyle}"
-                    FontSize="12" Padding="12,6" Margin="0,0,8,0"
-                    ToolTip="Hide or show all desktop widgets" />
-            <Button Content="Exit" Click="OnExitClick" Style="{StaticResource GlassButtonStyle}"
-                    FontSize="12" Padding="12,6" Margin="0,0,8,0"
-                    ToolTip="Exit Glass Desktop UI" />
+        <StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Home" Click="OnHomeClick" Style="{StaticResource GlassButtonStyle}"
+                        FontSize="12" Padding="12,6" Margin="0,0,8,0"
+                        ToolTip="Open the Home screen" />
+                <Button Content="Files" Command="{Binding OpenFileManagerCommand}" Style="{StaticResource GlassButtonStyle}"
+                        FontSize="12" Padding="12,6" Margin="0,0,8,0"
+                        ToolTip="Open the File Manager" />
+                <Button Content="Monitor" Command="{Binding OpenDashboardCommand}" Style="{StaticResource GlassButtonStyle}"
+                        FontSize="12" Padding="12,6" Margin="0,0,8,0"
+                        ToolTip="Open the System Dashboard" />
+                <Button Content="Settings" Command="{Binding OpenSettingsCommand}" Style="{StaticResource GlassButtonStyle}"
+                        FontSize="12" Padding="12,6" Margin="0,0,8,0"
+                        ToolTip="Open Settings" />
+                <Button Content="Edit Widgets" Click="OnToggleEditClick" Style="{StaticResource AccentButtonStyle}"
+                        FontSize="12" Padding="12,6" Margin="0,0,8,0"
+                        ToolTip="Toggle widget drag and resize mode" />
+                <Button Content="{Binding ToggleWidgetsLabel}" Click="OnToggleWidgetsClick"
+                        Style="{StaticResource GlassButtonStyle}"
+                        FontSize="12" Padding="12,6" Margin="0,0,8,0"
+                        ToolTip="Hide or show all desktop widgets" />
+                <Button Content="Exit" Click="OnExitClick" Style="{StaticResource GlassButtonStyle}"
+                        FontSize="12" Padding="12,6" Margin="0,0,8,0"
+                        ToolTip="Exit Glass Desktop UI" />
 
-            <Border Width="1" Background="{DynamicResource GlassBorderBrush}" Margin="0,4,8,4" />
+                <Border Width="1" Background="{DynamicResource GlassBorderBrush}" Margin="0,4,8,4" />
 
-            <ItemsControl x:Name="PinnedAppsList">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Button Content="{Binding Name}"
-                                Click="OnPinnedAppClick"
-                                Tag="{Binding Target}"
-                                Style="{StaticResource GlassButtonStyle}"
-                                FontSize="12" Padding="10,6" Margin="0,0,6,0" />
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                <ItemsControl x:Name="PinnedAppsList">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Content="{Binding Name}"
+                                    Click="OnPinnedAppClick"
+                                    Tag="{Binding Target}"
+                                    ToolTip="{Binding Target}"
+                                    Style="{StaticResource GlassButtonStyle}"
+                                    FontSize="12" Padding="10,6" Margin="0,0,6,0" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <TextBlock x:Name="DockErrorText"
+                       FontFamily="{DynamicResource FontFamilyApp}"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       FontSize="11" TextWrapping="Wrap"
+                       Visibility="Collapsed"
+                       Margin="0,6,0,0" />
         </StackPanel>
     </Border>
 </Window>

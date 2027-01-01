@@ -27,6 +27,7 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
     private readonly Func<FileManagerWindow> _fileManagerFactory;
     private readonly Func<SettingsWindow> _settingsFactory;
     private readonly CrashLogger _crashLogger;
+    private readonly WidgetHost _widgetHost;
     private readonly AppSettings _settings;
     private DashboardWindow? _dashboardWindow;
     private FileManagerWindow? _fileManagerWindow;
@@ -55,6 +56,7 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
         ISettingsStore settingsStore,
         ThemeManager theme,
         WidgetManagerViewModel widgets,
+        WidgetHost widgetHost,
         Func<DashboardWindow> dashboardFactory,
         Func<FileManagerWindow> fileManagerFactory,
         Func<SettingsWindow> settingsFactory,
@@ -65,6 +67,7 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
         _settingsStore = settingsStore;
         _theme = theme;
         Widgets = widgets;
+        _widgetHost = widgetHost;
         _dashboardFactory = dashboardFactory;
         _fileManagerFactory = fileManagerFactory;
         _settingsFactory = settingsFactory;
@@ -84,6 +87,18 @@ public sealed partial class DemoViewModel : ObservableObject, IDisposable
     }
 
     public WidgetManagerViewModel Widgets { get; }
+
+    public bool AreWidgetsVisible => _widgetHost.AreWidgetsVisible;
+
+    public string ToggleWidgetsLabel => AreWidgetsVisible ? "Hide Widgets" : "Show Widgets";
+
+    [RelayCommand]
+    public void ToggleWidgets()
+    {
+        _widgetHost.SetAllWidgetsVisible(!_widgetHost.AreWidgetsVisible);
+        OnPropertyChanged(nameof(AreWidgetsVisible));
+        OnPropertyChanged(nameof(ToggleWidgetsLabel));
+    }
 
     public async Task InitializeAsync()
     {

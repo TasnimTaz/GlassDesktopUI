@@ -103,7 +103,15 @@ public partial class App : System.Windows.Application
             window.Activate();
         }
 
-        _dockWindow = new DockWindow(viewModel, ActivateHome);
+        _dockWindow = new DockWindow(
+            viewModel,
+            ActivateHome,
+            viewModel.ToggleWidgets,
+            () =>
+            {
+                window.AllowClose = true;
+                Shutdown();
+            });
         _dockWindow.Show();
 
         _trayIcon = new TrayIconService(
@@ -123,7 +131,7 @@ public partial class App : System.Windows.Application
                     _dockWindow.Activate();
                 }
             },
-            onToggleWidgets: () => widgetHost.SetAllWidgetsVisible(!widgetHost.AreWidgetsVisible),
+            onToggleWidgets: viewModel.ToggleWidgets,
             onToggleEditMode: () => viewModel.Widgets.IsEditMode = !viewModel.Widgets.IsEditMode,
             onExit: () =>
             {

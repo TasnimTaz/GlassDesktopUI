@@ -10,11 +10,15 @@ public partial class DockWindow : Window
 {
     private readonly DemoViewModel _viewModel;
     private readonly Action _onOpenHome;
+    private readonly Action _toggleWidgets;
+    private readonly Action _exit;
 
-    public DockWindow(DemoViewModel viewModel, Action onOpenHome)
+    public DockWindow(DemoViewModel viewModel, Action onOpenHome, Action toggleWidgets, Action exit)
     {
         _viewModel = viewModel;
         _onOpenHome = onOpenHome;
+        _toggleWidgets = toggleWidgets;
+        _exit = exit;
         DataContext = viewModel;
         InitializeComponent();
 
@@ -41,6 +45,16 @@ public partial class DockWindow : Window
     private void OnToggleEditClick(object sender, RoutedEventArgs e)
     {
         _viewModel.Widgets.IsEditMode = !_viewModel.Widgets.IsEditMode;
+    }
+
+    private void OnToggleWidgetsClick(object sender, RoutedEventArgs e)
+    {
+        _toggleWidgets();
+    }
+
+    private void OnExitClick(object sender, RoutedEventArgs e)
+    {
+        _exit();
     }
 
     private void OnPinnedAppClick(object sender, RoutedEventArgs e)

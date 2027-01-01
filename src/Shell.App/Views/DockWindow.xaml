@@ -29,7 +29,15 @@
             <Button Content="Settings" Command="{Binding OpenSettingsCommand}" Style="{StaticResource GlassButtonStyle}"
                     FontSize="12" Padding="12,6" Margin="0,0,8,0" />
             <Button Content="Edit Widgets" Click="OnToggleEditClick" Style="{StaticResource AccentButtonStyle}"
-                    FontSize="12" Padding="12,6" Margin="0,0,8,0" />
+                    FontSize="12" Padding="12,6" Margin="0,0,8,0"
+                    ToolTip="Toggle widget drag and resize mode" />
+            <Button Content="{Binding ToggleWidgetsLabel}" Click="OnToggleWidgetsClick"
+                    Style="{StaticResource GlassButtonStyle}"
+                    FontSize="12" Padding="12,6" Margin="0,0,8,0"
+                    ToolTip="Hide or show all desktop widgets" />
+            <Button Content="Exit" Click="OnExitClick" Style="{StaticResource GlassButtonStyle}"
+                    FontSize="12" Padding="12,6" Margin="0,0,8,0"
+                    ToolTip="Exit Glass Desktop UI" />
 
             <Border Width="1" Background="{DynamicResource GlassBorderBrush}" Margin="0,4,8,4" />
 

@@ -86,4 +86,16 @@ public sealed class SettingsAndImportTests : IDisposable
         Assert.False(result.Success);
         Assert.Null(result.Settings);
     }
+
+    [Fact]
+    public void TrayNoticeService_ShowsOnceAndPersistsFlag()
+    {
+        string flag = Path.Combine(_tempDir, "tray-notice-shown.txt");
+        var service = new TrayNoticeService(flag);
+
+        Assert.True(service.ShouldShow());
+        service.MarkShown();
+        Assert.True(File.Exists(flag));
+        Assert.False(new TrayNoticeService(flag).ShouldShow());
+    }
 }

@@ -53,6 +53,7 @@ public partial class App : System.Windows.Application
         collection.AddSingleton<IDashboardMetricsService, DashboardMetricsService>();
         collection.AddSingleton<IProcessMonitorService, ProcessMonitorService>();
         collection.AddSingleton<StartupShortcutService>();
+        collection.AddSingleton<TrayNoticeService>();
         collection.AddSingleton<ShellIconService>();
         collection.AddSingleton<FileBrowserService>();
         collection.AddSingleton<WallpaperBackdropService>();

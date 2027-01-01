@@ -227,7 +227,8 @@ public sealed class FileBrowserService
             }
             catch (Exception ex)
             {
-                return new FileOperationResult(false, $"Copy failed: {ex.Message}");
+                string partialNote = Directory.Exists(target) ? " A partial copy may remain at the destination." : string.Empty;
+                return new FileOperationResult(false, $"Copy failed: {ex.Message}{partialNote}");
             }
         }
 

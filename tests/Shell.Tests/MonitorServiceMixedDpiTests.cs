@@ -67,4 +67,50 @@ public sealed class MonitorServiceMixedDpiTests
         Assert.Equal(1920, monitors[1].BoundsDip.Width, 3);
         Assert.Equal(1080, monitors[1].BoundsDip.Height, 3);
     }
+
+    [Fact]
+    public void ResolveMonitorForRect_PartiallyOffScreen_UsesLargestWorkAreaOverlap()
+    {
+        var monitors = new[]
+        {
+            new MonitorInfoModel("DISPLAY1", true,
+                new Rect(0, 0, 1920, 1080), new Rect(0, 0, 1920, 1040), 1.0),
+            new MonitorInfoModel("DISPLAY2", false,
+                new Rect(1920, 0, 1920, 1080), new Rect(1920, 0, 1920, 1040), 1.5)
+        };
+
+        // Center is on DISPLAY1 (x=1900) but most of the widget is on DISPLAY2.
+        MonitorInfoModel resolved = MonitorService.ResolveMonitorForRect(
+            monitors, new Rect(1850, 100, 280, 160));
+
+        Assert.Equal("DISPLAY2", resolved.DeviceName);
+
+        (double cx, double cy, double cw, double ch) = MonitorService.ClampToWorkArea(
+            1850 - resolved.WorkAreaDip.Left, 100 - resolved.WorkAreaDip.Top, 280, 160,
+            resolved.WorkAreaDip);
+        double absoluteX = resolved.WorkAreaDip.Left + cx;
+        Assert.True(absoluteX >= resolved.WorkAreaDip.Left);
+        Assert.True(absoluteX + cw <= resolved.WorkAreaDip.Right);
+        Assert.Equal(280, cw);
+        Assert.Equal(160, ch);
+    }
+
+    [Fact]
+    public void ResolveMonitorForRect_EntirelyOffScreen_FallsBackToPrimary()
+    {
+        var monitors = new[]
+        {
+            new MonitorInfoModel("DISPLAY1", true,
+                new Rect(0, 0, 1920, 1080), new Rect(0, 0, 1920, 1040), 1.0)
+        };
+
+        MonitorInfoModel resolved = MonitorService.ResolveMonitorForRect(
+            monitors, new Rect(-5000, -5000, 280, 160));
+
+        Assert.Equal("DISPLAY1", resolved.DeviceName);
+        (double cx, double cy, _, _) = MonitorService.ClampToWorkArea(
+            -5000, -5000, 280, 160, resolved.WorkAreaDip);
+        Assert.Equal(0, cx);
+        Assert.Equal(0, cy);
+    }
 }

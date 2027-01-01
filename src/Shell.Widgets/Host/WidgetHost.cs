@@ -394,11 +394,8 @@ public sealed class WidgetHost : IDisposable
     private void OnWindowLayoutCommitted(WidgetWindow window)
     {
         IReadOnlyList<MonitorInfoModel> monitors = MonitorService.GetMonitors();
-        double centerX = window.Left + window.Width / 2.0;
-        double centerY = window.Top + window.Height / 2.0;
-
-        MonitorInfoModel monitor = monitors.FirstOrDefault(m => m.BoundsDip.Contains(centerX, centerY))
-            ?? MonitorService.ResolveMonitor(monitors, null);
+        var windowRect = new Rect(window.Left, window.Top, window.Width, window.Height);
+        MonitorInfoModel monitor = MonitorService.ResolveMonitorForRect(monitors, windowRect);
 
         double relX = window.Left - monitor.WorkAreaDip.Left;
         double relY = window.Top - monitor.WorkAreaDip.Top;
@@ -438,12 +435,8 @@ public sealed class WidgetHost : IDisposable
         IReadOnlyList<MonitorInfoModel> monitors,
         Rect virtualBounds)
     {
-        double centerX = window.Left + window.Width / 2.0;
-        double centerY = window.Top + window.Height / 2.0;
-        MonitorInfoModel monitor = monitors.FirstOrDefault(m => m.BoundsDip.Contains(centerX, centerY))
-            ?? MonitorService.ResolveMonitor(monitors, null);
-
         var widgetRect = new Rect(window.Left, window.Top, window.Width, window.Height);
+        MonitorInfoModel monitor = MonitorService.ResolveMonitorForRect(monitors, widgetRect);
         window.BackdropBrush = _backdropService.CreateBrushForWidget(widgetRect, monitor.BoundsDip, virtualBounds);
     }
 

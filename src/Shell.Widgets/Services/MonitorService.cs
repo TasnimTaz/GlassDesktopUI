@@ -166,6 +166,42 @@ public static class MonitorService
         return monitors.FirstOrDefault(m => m.IsPrimary) ?? monitors[0];
     }
 
+    /// <summary>
+    /// Picks the monitor that contains the largest portion of a window rectangle,
+    /// so a widget dragged partly off-screen is clamped to the work area it is
+    /// actually being dropped on rather than whichever monitor holds its center.
+    /// </summary>
+    public static MonitorInfoModel ResolveMonitorForRect(IReadOnlyList<MonitorInfoModel> monitors, Rect rect)
+    {
+        ArgumentNullException.ThrowIfNull(monitors);
+        if (monitors.Count == 0)
+        {
+            throw new ArgumentException("At least one monitor is required.", nameof(monitors));
+        }
+
+        MonitorInfoModel? best = null;
+        double bestArea = 0;
+        foreach (MonitorInfoModel monitor in monitors)
+        {
+            Rect intersection = Rect.Intersect(rect, monitor.WorkAreaDip);
+            double area = intersection.IsEmpty ? 0 : intersection.Width * intersection.Height;
+            if (area > bestArea)
+            {
+                bestArea = area;
+                best = monitor;
+            }
+        }
+
+        if (best is not null)
+        {
+            return best;
+        }
+
+        Point center = new(rect.Left + rect.Width / 2.0, rect.Top + rect.Height / 2.0);
+        return monitors.FirstOrDefault(m => m.BoundsDip.Contains(center))
+            ?? ResolveMonitor(monitors, null);
+    }
+
     public static Rect GetVirtualScreenDipBounds(IReadOnlyList<MonitorInfoModel> monitors)
     {
         if (monitors.Count == 0)

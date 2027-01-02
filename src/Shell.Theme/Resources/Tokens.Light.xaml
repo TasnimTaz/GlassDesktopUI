@@ -50,7 +50,8 @@
     <SolidColorBrush x:Key="GlassBorderBrush" Color="#1FFFFFFF" />
 
     <SolidColorBrush x:Key="TrackBrush" Color="#550F172A" />
-    <SolidColorBrush x:Key="ThumbBrush" Color="#2563EB" />
+    <SolidColorBrush x:Key="ThumbBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ThumbOffBrush" Color="#334155" />
 
     <SolidColorBrush x:Key="Swatch1Brush" Color="#60A5FA" />
     <SolidColorBrush x:Key="Swatch2Brush" Color="#818CF8" />
